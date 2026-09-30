@@ -13,4 +13,5 @@ from .version import __version__
 warnings.filterwarnings("ignore")
 
 import numpy as np
-np.set_printoptions(legacy="1.25")
+np.set_printoptions(formatter={'int': str, 'float': str})
+np.set_printoptions(legacy=True) 
