@@ -1,0 +1,258 @@
+# CS104 foundation: assessment and plan
+
+27 November 2026
+
+## Goal
+
+Three new repositories under `stephenfreund`, which together are the foundation for both CS104 and
+the new AI course:
+
+| New repository | What it is |
+| --- | --- |
+| `stephenfreund/cs104-datascience` | A fork of the current `data-8/datascience` with every CS104 change carried over, plus the Table mistake errors now in thinkai's wrapper. |
+| `stephenfreund/cs104-otter-grader` | A fork of the current `ucbds-infra/otter-grader` with the CS104 changes carried over. |
+| `stephenfreund/cs104-toolbox` | The `cs104` package, cleaned up, with thinkai's `check`, red error box, `interact`, and plot style moved down into it. |
+
+thinkai then depends on these and deletes its own copies of what moved. The old repositories under
+`cs104williams` stay as they are, so current installs keep working. First use by students is
+Fall 2027; Spring 2027 runs on the old stack.
+
+## Where we are
+
+Measured on the four checkouts on 27 November 2026, against fresh clones of both upstreams.
+
+### cs104-datascience
+
+| | |
+| --- | --- |
+| Fork point | `67ff872`, 20 June 2022 (upstream version 0.17.5) |
+| Our commits since | 57, the last in July 2026 |
+| Upstream commits since | 105; upstream is now 0.18.1 (`8717257`, January 2026) |
+| Files we changed | `tables.py` (1,074 lines added and 2,318 removed, ignoring whitespace), `maps.py` (14 lines), `setup.py`, `requirements.txt` (adds seaborn), two test notebooks |
+| Trial merge of upstream into ours | Conflicts in 3 files: `tables.py` (6 hunks), `maps.py`, `tests/Maps.ipynb` |
+
+What the fork did to `tables.py`:
+
+- **Added**: the `Plot` and `Figure` classes (axes as context managers, getters and setters for
+  title, labels, limits, scales, ticks, `_repr_html_`), `set_global_theme` (Williams colors),
+  `dot`, `line`, `interval`, `y_interval`, `square`, `take_clean`, `take_messy`, `replace`, `unit=`
+  on `hist`, and `fit_line` on log scales.
+- **Removed**: every plotly method (`ibar`, `ibarh`, `igroup_bar`, `igroup_barh`, `ihist`, `iplot`,
+  `iscatter`, `iscatter3d`, `scatter3d`, `interactive_plots`, `static_plots`), and `bar`,
+  `group_bar`, `group_barh`, `pivot_hist`, `hist_of_counts`.
+
+What upstream did since the fork is small: about 220 changed lines in `tables.py`, 70 in `maps.py`,
+40 in `util.py`. The parts that matter are `Table.empty`, `column_labels`, a `seed` parameter for
+sampling, `make_array` no longer turning booleans into integers, the removal of the deprecated
+attribute-error function, the `pkg_resources` replacement (which we also did, differently), and
+about 600 lines of new tests.
+
+**Assessment: easy.** Upstream moved little, and the conflicts are few. The one lasting cost is the
+decision to keep the plotly methods deleted: each future sync conflicts wherever upstream touches
+them. The fork has no test of its own for `Plot`/`Figure` beyond notebooks, and I have not yet run
+upstream's test suite against the fork.
+
+### cs104-otter-grader
+
+| | |
+| --- | --- |
+| Fork point | `ed42593`, 8 July 2023 (three commits past v4.4.1) |
+| Our commits since | 39, the last in September 2026 |
+| Upstream commits since | 698; upstream is now 7.0.0 (`6fdd986`, 14 November 2026) |
+| Our change | 15 files, 257 lines added and 114 removed; a good share is reformatting |
+| Upstream's change | 611 files, 26,402 lines added and 12,234 removed |
+| Trial merge | Conflicts in 14 of our 15 files; 4 of them (`execute_log.py`, the environment template, `requirements.txt`, `setup.py`) no longer exist upstream |
+
+Our changes, by feature:
+
+| Feature | Files | In upstream 7.0.0? |
+| --- | --- | --- |
+| `submit_only` test cases (left out of the student's tests, run at submission) | `assign/tests_manager.py`, `test_files/abstract_test.py`, `ok_test.py` | No |
+| `has_hidden` in test files, `show_hidden_before_published` | `assign/tests_manager.py`, `generate/__init__.py` | No |
+| Results display: a tick or cross per test case, the checked statement as the default message, extended failure text | `test_files/abstract_test.py` | No |
+| "exponential slowdown bug" fix (May 2023) | to be located | Unknown; must be checked |
+| `pkg_resources` replaced | `generate`, `grade/containers.py`, `export` | Not needed; upstream has none |
+| `IPythonInputSplitter` removed | `execute/execute_log.py` | Not needed; file is gone |
+| jupytext optional | `requirements.txt`, `rmarkdown_converter.py` | No; upstream requires it |
+| `jupyter_server`, `nb_conda_kernels` in the generated environment | environment template | Template moved; must be redone |
+| ipylab | `requirements.txt` | Yes, upstream depends on it |
+| Version banner, "public test cases" wording | `version.py`, `check/notebook.py` | No |
+
+**Assessment: a port, not a merge.** Upstream was restructured (poetry, no `setup.py`, moved
+templates, a new major version three times over). Merging is the wrong tool. The real change is
+about four features and 150 lines, to be re-applied by hand on 7.0.0, each with a test. The risk is
+not the port but upstream's own behaviour changes between 4.4 and 7.0 in `otter assign`, the
+Gradescope autograder image, and the test-file format, which CS104's assignments must be re-run
+against.
+
+### cs104-toolbox
+
+1,761 lines of Python in 9 modules, 59 commits, no automated tests (the `tests/` folder is
+notebooks run by hand), `setup.py` packaging, and a dependency on the old datascience fork by git
+URL.
+
+| Module | Lines | Plan |
+| --- | --- | --- |
+| `check.py` (`check`, `check_str`, `approx`, `between`, `between_or_equal`) | 378 | Replaced by thinkai's `checks.py` |
+| `exceptions.py` (shortened tracebacks) | 162 | Replaced by thinkai's error box |
+| `interaction.py` (`Slider`, `Choice`, `CheckBox`, `Fixed`, `interact`, `html_interact`) | 692 | Kept as the engine; thinkai's front end merged in |
+| `inference.py` | 472 | Kept |
+| `maps.py` (`States`, `Countries`, `HopkinsForest`) | 140 | Kept |
+| `animation.py`, `docs.py`, `export.py`, `context.py` | 390 | Kept |
+
+`__init__.py` also turns off all warnings and sets numpy's legacy print options on import, which is
+worth a deliberate decision in a cleaned-up package.
+
+### thinkai's versions
+
+| thinkai module | Lines | Relation to the old stack |
+| --- | --- | --- |
+| `_table.py` | 795 | Its own `Table`, `Row`, `are` holding a `datascience.Table`; adds the mistake errors (unknown column with a suggestion, a `where` that cannot match, wrong method name) and a restricted surface |
+| `_checks.py` | 120 | Argument checks in course vocabulary |
+| `checks.py` | 629 | A full rewrite of `cs104.check`: a syntax-tree transformer so `check(accuracy > 0.5)` can say why it is not true |
+| `_errors.py`, `_error_box.py` | 383 | `ThinkAIError`, translation of Python's errors, the red box |
+| `_interact.py` | 220 | A simpler front end over `cs104.interaction` |
+| `_plot.py` | 469 | Shared plot style and helpers |
+| `_files.py`, `_config.py` | 236 | `find_file`, seeds; **not** being moved (decision 5) |
+
+thinkai imports `cs104` in six places (`in_jupyter`, the four controls, `make_widgets`, `interact`)
+and `datascience` in two.
+
+## Decisions
+
+From the interviews on 27 November 2026.
+
+1. **Three repositories**, each new, under `stephenfreund`. The two forks are real GitHub forks of
+   their upstreams so later releases can be merged.
+2. **Plotly stays deleted** from the datascience fork. The course Table is the matplotlib
+   `Plot`/`Figure` API only.
+3. **Table mistake errors go into the fork's `Table` itself**, not a wrapper. CS104 notebooks get
+   them with no change; thinkai's wrapper shrinks to restricting the surface.
+4. **Backported into cs104-toolbox**: the `check` rewrite, the red error box, and the `interact`
+   front end and plot style.
+5. **Not backported**: `find_file` and the `seed=...` randomness. They stay in thinkai.
+6. **One shared error class** defined in the foundation. `ThinkAIError` becomes a subclass, so
+   thinkai's tests of wording still pass.
+7. **Otter features to carry**: `submit_only`, the results display, the hidden-test handling, and
+   the environment fixes.
+8. **`check_str` is dropped.** Otter assign emits the new form and every assignment's tests are
+   regenerated from the master notebooks.
+9. **Kept in the toolbox**: `inference.py`, maps, animation, docs, export, and `html_interact`.
+10. **thinkai sheds the code** that moves and keeps what is about AI: models, `Results`, images,
+    text, the chatbot.
+11. **Fall 2027** is first use. Spring 2027 stays on the `cs104williams` repositories untouched.
+
+12. **The error class is defined in the datascience fork** (`datascience.errors`, name to be
+    chosen). `cs104` re-exports it and adds the red box; `ThinkAIError` subclasses it. The fork
+    works on its own.
+13. **Regenerated otter tests are plain `check(...)` calls**, the same thing students write. The
+    otter display shows the statement and `check`'s own explanation of a failure.
+14. **Messages that move into the fork are reworded to be true in both courses.** Stephen reviews
+    the full before-and-after list. thinkai keeps the messages about models.
+15. **The fork warns, thinkai raises.** A `where` that cannot match, and the other quiet mistakes,
+    produce a warning by default in the fork's `Table`; thinkai switches them to errors. So
+    `cs104` can no longer silence every warning on import: it must let these through, shown in the
+    course's own style.
+
+16. **The shared error class is `CS104Error`**, defined in `datascience.errors`.
+17. **`from cs104 import *` shows the course's own warnings in the course style and silences every
+    other library's.** It keeps setting numpy's legacy print options, so numbers print as they do
+    in the current materials.
+18. **Python 3.12 is the lowest version supported.** Tests run on 3.12 and 3.13.
+19. **The fork keeps the name `datascience`.** `cs104` checks on import that the installed
+    `datascience` is the fork and raises a `CS104Error` saying how to fix it if it is Berkeley's.
+    The fork therefore needs a marker to check (for example `datascience.__cs104__`).
+20. **No one else signs off.** Stephen decides; other instructors are told when the stack is ready.
+21. **The `cs104williams` repositories are frozen except for bug fixes needed in Spring 2027.**
+    Each fix is listed in `SYNCING.md` of the matching new repository and carried over before
+    Phase 5.
+
+## Still to settle
+
+- **How the warn-or-raise switch works** (decision 15): a setting in the fork that a course package
+  flips on import. A wrong method name cannot be a warning (there is nothing to return), so it
+  raises in both courses.
+
+## Plan
+
+### Phase 0: repositories (you, an hour)
+
+1. On GitHub, fork `data-8/datascience` to `stephenfreund/cs104-datascience` and
+   `ucbds-infra/otter-grader` to `stephenfreund/cs104-otter-grader`.
+2. Create an empty `stephenfreund/cs104-toolbox`.
+3. Give Claude Code access to all three. This plan moves into the new toolbox repository.
+
+### Phase 1: cs104-datascience (about a week)
+
+1. Start from upstream `master` at 0.18.1. Add `cs104williams/cs104-datascience` as a remote and
+   merge its `master`, so the fork's 57 commits keep their history.
+2. Resolve the three conflicted files. In `tables.py`, keep our deletions and our `Plot`/`Figure`
+   code and take upstream's fixes around them. Keep upstream's `importlib.resources` change over
+   ours.
+3. Run upstream's test suite. Delete the tests of methods we removed; every other failure is a bug
+   in the merge.
+4. Write tests for what the fork added, which has none: `Plot`, `Figure`, `dot`, `line`,
+   `interval`, `take_clean`, `replace`, `hist(unit=)`.
+5. Add the shared error class and move the mistake errors from thinkai's `_table.py` and
+   `_checks.py` into `Table`, with thinkai's tests of them (`test_clearer_mistakes.py`,
+   `test_foundation.py`) as the starting tests.
+6. Move packaging to `pyproject.toml`, set a version that marks the fork (for example
+   `0.18.1+cs104.1`), and add a `SYNCING.md` listing every deliberate difference from upstream.
+
+Done when: upstream's remaining tests pass, the new tests pass, and thinkai's test suite passes
+with its dependency pointed at the new fork.
+
+### Phase 2: cs104-otter-grader (one to two weeks)
+
+1. Start from upstream at the `v7.0.0` tag. Do not merge the old fork.
+2. Find the "exponential slowdown" fix in the old history and check whether 7.0.0 still has the bug.
+3. Re-apply each feature as its own commit with a test in upstream's test layout: `submit_only`,
+   `has_hidden` and `show_hidden_before_published`, the results display, the environment additions,
+   jupytext as optional, the version banner.
+4. Leave out the reformatting; upstream now runs black itself.
+5. Run one real CS104 assignment end to end: `otter assign` on the master notebook, the student
+   notebook's checks, `otter generate`, and the autograder zip on Gradescope.
+
+Done when: upstream's tests pass, the feature tests pass, and that assignment grades the same as
+it does today.
+
+### Phase 3: cs104-toolbox (two to three weeks)
+
+1. New repository with `pyproject.toml`, a `src` layout, and pytest. Bring the old history in.
+2. Move in from thinkai: `checks.py`, `_error_box.py`, the error translation in `_errors.py`,
+   `_interact.py` (merged with `interaction.py` into one module), and the shared parts of
+   `_plot.py`, each with its tests (`test_check.py`, `test_error_box.py`).
+3. Delete `check.py` and `exceptions.py`. Decide the new form otter test files use, and change the
+   otter fork's display and `otter assign` to match.
+4. Turn the test notebooks into tests that run (nbmake), and write tests for `inference.py`.
+5. Decide the import-time side effects: silencing warnings and numpy's print options.
+
+Done when: the test suite passes on Python 3.12 and 3.13 and a CS104 lecture notebook from each unit
+runs unchanged apart from regenerated tests.
+
+### Phase 4: thinkai on the foundation (one week)
+
+1. Point `pyproject.toml` at the three new repositories.
+2. Delete what moved, import it from `cs104`, and make `ThinkAIError` a subclass of the shared class.
+3. Reduce `_table.py` to the restricted surface over the fork's `Table`.
+4. Every thinkai test, the solved notebooks, lectures, and textbook build must pass with no change
+   in output. Update `CLAUDE.md` and the design artifact where the layout notes change.
+
+### Phase 5: CS104 materials (Spring and Summer 2027)
+
+1. Regenerate every lab, prelab, and project's tests with the new otter and `check`.
+2. Run every solved notebook and lecture against the new stack and fix what differs.
+3. Build the Gradescope autograder for each assignment and grade a saved set of real submissions,
+   comparing scores with the originals.
+4. Update the course's conda environment file to the three new URLs.
+
+### Keeping current afterwards
+
+Once a year, in early summer: merge upstream into each fork, run the tests, and re-read
+`SYNCING.md`. The datascience sync will conflict in the plot code each time (decision 2); the otter
+sync should be clean if the features stay in their own small commits.
+
+## Open questions
+
+1. Is the "exponential slowdown bug" (old fork commit `4c6db049`) still present in otter 7.0.0?
+2. The exact mechanism of the warn-or-raise switch.
