@@ -70,7 +70,7 @@ Our changes, by feature:
 | `submit_only` test cases (left out of the student's tests, run at submission) | `assign/tests_manager.py`, `test_files/abstract_test.py`, `ok_test.py` | No |
 | `has_hidden` in test files, `show_hidden_before_published` | `assign/tests_manager.py`, `generate/__init__.py` | No |
 | Results display: a tick or cross per test case, the checked statement as the default message, extended failure text | `test_files/abstract_test.py` | No |
-| "exponential slowdown bug" fix (May 2023) | to be located | Unknown; must be checked |
+| "exponential slowdown bug" fix (May 2023, `4c6db049`) | `assign/solutions.py` | Yes, fixed upstream (`f5d8d133`, v4.3.3); nothing to carry |
 | `pkg_resources` replaced | `generate`, `grade/containers.py`, `export` | Not needed; upstream has none |
 | `IPythonInputSplitter` removed | `execute/execute_log.py` | Not needed; file is gone |
 | jupytext optional | `requirements.txt`, `rmarkdown_converter.py` | No; upstream requires it |
@@ -205,7 +205,8 @@ with its dependency pointed at the new fork.
 ### Phase 2: cs104-otter-grader (one to two weeks)
 
 1. Start from upstream at the `v7.0.0` tag. Do not merge the old fork.
-2. Find the "exponential slowdown" fix in the old history and check whether 7.0.0 still has the bug.
+2. ~~Find the "exponential slowdown" fix in the old history and check whether 7.0.0 still has the bug.~~
+   Done 27 November 2026: 7.0.0 does not have it (see Open questions).
 3. Re-apply each feature as its own commit with a test in upstream's test layout: `submit_only`,
    `has_hidden` and `show_hidden_before_published`, the results display, the environment additions,
    jupytext as optional, the version banner.
@@ -254,5 +255,13 @@ sync should be clean if the features stay in their own small commits.
 
 ## Open questions
 
-1. Is the "exponential slowdown bug" (old fork commit `4c6db049`) still present in otter 7.0.0?
+1. ~~Is the "exponential slowdown bug" (old fork commit `4c6db049`) still present in otter 7.0.0?~~
+   **No.** The bug was catastrophic backtracking in `solution_assignment_regex`
+   (`otter/assign/solutions.py`), which blanks the right side of `x = ...  # SOLUTION`. On a
+   `# SOLUTION` line with a long name and no `=`, matching time grew about fourfold per two
+   characters (0.6 s for a 20-character name). Our fix added the lookahead `(?=[^\w.])`.
+   Upstream made the same change in `f5d8d133` ("fix #634", 15 June 2023, released in v4.3.3), so
+   the old fork had been running upstream's version since its July 2023 fork point, and 7.0.0 has
+   it too. Timed on 7.0.0's regex: 0.01 ms for a 20-character name, 33 ms for 2,000. It matches
+   the fork's results on ordinary lines and also blanks `d[k] = 5  # SOLUTION`, which ours did not.
 2. The exact mechanism of the warn-or-raise switch.
