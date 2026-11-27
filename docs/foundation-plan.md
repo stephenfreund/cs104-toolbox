@@ -204,7 +204,8 @@ with its dependency pointed at the new fork.
 
 ### Phase 2: cs104-otter-grader (one to two weeks)
 
-1. Start from upstream at the `v7.0.0` tag. Do not merge the old fork.
+1. Start from current upstream `master` (`6fdd986`, 20 commits past the `v7.0.0` tag, with the
+   numpy 2 fixes; chosen 27 November 2026). Do not merge the old fork.
 2. ~~Find the "exponential slowdown" fix in the old history and check whether 7.0.0 still has the bug.~~
    Done 27 November 2026: 7.0.0 does not have it (see Open questions).
 3. Re-apply each feature as its own commit with a test in upstream's test layout: `submit_only`,
