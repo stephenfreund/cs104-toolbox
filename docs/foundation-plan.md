@@ -294,20 +294,26 @@ From the interviews on 27 November 2026.
     assignment's configuration.
 56. **Assignments without solution notebooks are skipped** in Phase 5's grading (lab00, pre01,
     pre11, project2, the midterm, datacleaning).
-57. **The site moves to Jupyter Book 2** (jupyter-book 2.2, mystmd), started fresh rather than
+57. *(Replaced by decision 63, except for one environment for everything.)* **The site moves to Jupyter Book 2** (jupyter-book 2.2, mystmd), started fresh rather than
     from July's attempt (commit `4651acee`), in **one environment for everything**: course stack,
     lab builds, and site. JB2 doesn't limit ipywidgets, so the split of decision 54 goes.
-58. **The calendar is a MyST page**: `calendar.py` writes it from `calendar.yaml` as cards, one per
+58. *(Replaced by decision 63.)* **The calendar is a MyST page**: `calendar.py` writes it from `calendar.yaml` as cards, one per
     class day, a row per week, with a "This week" link at the top to the current week, computed at
     build time from `upto_date`.
-59. **Lectures are book pages**, executed and rendered by JB2 with the site's navigation;
+59. *(Replaced by decision 63.)* **Lectures are book pages**, executed and rendered by JB2 with the site's navigation;
     `nblecture` adds an "Open on JupyterHub" nbgitpuller link to each one's masthead.
-60. **The myst book theme, with light touches**: the course logo, colors, and favicon.
-61. **New URLs only**: JB2's folder-style addresses, with no redirects from the old `.html` ones.
+60. *(Replaced by decision 63.)* **The myst book theme, with light touches**: the course logo, colors, and favicon.
+61. *(Replaced by decision 63.)* **New URLs only**: JB2's folder-style addresses, with no redirects from the old `.html` ones.
 62. **The site shows cs104's red error box** for a lecture's deliberate errors, as a notebook
     does; the old `CS104_DISABLE_EXC_FORMAT` switch is not carried over.
+63. **The site stays the old one on jupyter-book 1.0.4** (Sphinx, sphinx-book-theme 1.1.3), in the
+    one course environment, at Stephen's word after seeing the JB2 site (28 November 2026): the
+    old pages, `toc.yaml`, calendar, library references, and lecture pages (`lectures/NN-x.html`),
+    with only what the newer theme needs changed (it has no jQuery or Bootstrap 4). This replaces
+    decisions 58-61; jupyter-book 1.0 takes ipywidgets 8, so decision 54's second environment
+    stays gone.
 
-Decisions 22-26 were made on 28 November 2026, and 27-62 later that day.
+Decisions 22-26 were made on 28 November 2026, and 27-63 later that day.
 
 ## Still to settle
 
@@ -563,8 +569,8 @@ Progress, 28 November 2026 (course branch `foundation`, `main` of `stephenfreund
 - **Step 4.** `sitedata/config.yaml`, `requirements.in` (one environment, decision 57), the
   new-semester checklist, and the wrap-up lecture name the new repositories; every assignment's
   `python_version` is 3.12. The toolbox is still `@main` until `v1.0.0` (decision 53).
-- **The site** builds with Jupyter Book 2 (decisions 57-62), every calendar lecture executed on the
-  new stack. Building it found two more things: `animate(f, gen)` with a generator function had
+- **The site** was built with Jupyter Book 2 (decisions 57-62), then put back to the old site on
+  jupyter-book 1.0.4 (decision 63). The JB2 build found two things that stay fixed: `animate(f, gen)` with a generator function had
   broken in Phase 3 (fixed in cs104), and mystmd stops at an unmarked error where jupyter-book
   0.13 allowed every error, so four teaching errors are marked `# RAISES_EXCEPTION`; a scan by
   execution status finds no other error in any lecture. The in-class and public versions
