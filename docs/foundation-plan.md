@@ -190,9 +190,14 @@ From the interviews on 27 November 2026.
     stays as it is** in the fork; thinkai keeps dropping the blank column.
 
 27. **`approx`, `between`, and `between_or_equal` are dropped** from `cs104.check`. Phase 5
-    rewrites their 378 uses in 74 notebooks as chained comparisons, with the numbers written out:
-    `between(a, b)` as `a < x < b`, `between_or_equal(a, b)` as `a <= x <= b`, and `approx(a, d)`
-    as `a - d <= x <= a + d` (`approx(a)` with its tolerance of 1e-5).
+    rewrites their uses as chained comparisons, with the numbers written out, grading exactly as
+    today (corrected 28 November 2026, at Stephen's word): `between(a, b)` as `a <= x < b` (it was
+    half-open), `between_or_equal(a, b)` as `a <= x <= b`, and `approx(a, d)` as
+    `a - t <= x <= a + t` with `t = d + 1e-5·|a|`, `d` being 1e-5 by default: the old `approx`
+    used `np.isclose`, whose relative tolerance added `1e-5·|a|`. The bounds are written as short
+    decimals inside that tolerance, keeping at least nine tenths of it on each side. In the 70
+    notebooks of labs and lectures there are 115 uses (102 `approx`, 12 `between_or_equal`,
+    1 `between`); the 378 counted every check helper.
 28. **`from cs104 import *` turns on the red error box** for every error, Python's included, as
     thinkai does. It replaces `cs104.exceptions`' shortened tracebacks.
 29. **Python's errors are translated in `cs104`** for any function (wrong number of arguments, an
