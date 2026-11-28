@@ -232,8 +232,22 @@ Progress, 27 November 2026 (branch `foundation`, not pushed; conda env `cs104-fo
   matplotlib 3.11, folium 1.0, and pandas 3 (matplotlib now `>=3.9`). Deleted: the tests of plotly
   methods and `hist_of_counts`, the scratch `test-2.ipynb`, and the `plotly` dependency.
 - Now: 314 tests pass, with plotly not installed.
+- Step 4 done (28 November 2026): `tests/test_cs104_plots.py` covers `Plot`, `Figure`, the
+  annotations, `hist(unit=)`, `fit_line` on log scales, `take_clean`, `take_messy`, and `replace`.
+  It found and fixed: `Plot.set` (failed always, and never raised on an unknown name),
+  `_repr_html_` showing the current figure instead of its own, `y_interval(low, high)`, `with
+  Figure() as fig`, `Figure.__eq__`, `take_clean()` of no columns, and `set_tight_layout`.
+- Step 5 done in the fork (28 November 2026): `datascience.errors` (decisions 22-24) and the
+  mistakes, in six commits, tested in `tests/test_cs104_mistakes.py` with small tables. Two
+  changes beyond the approved list: the label and row messages name the method called
+  (`with_column`, `append_column`, `append`, not always `with_columns`/`with_row`), and
+  `with_columns('ab')`, which made a column `'a'` holding `'b'`, is the missing-values mistake.
+  `get_coordinates` in `maps.py` now drops only the columns it has. Still to do: thinkai's own
+  suite against the fork (Phase 1's done-when).
 - For `SYNCING.md` (step 6): the six resolved hunks, `SCALE` in `maps.py`, `_split_kwargs`,
-  `tick_labels`, the `test_maps` and `to_df` doctest changes, and plotly's removal.
+  `tick_labels`, the `test_maps` and `to_df` doctest changes, plotly's removal, the Plot fixes,
+  `datascience.errors` and `__fork__`, every mistake message and the docstrings changed for them,
+  and `get_coordinates`' drop. Upstream pins pytest 7.1.2, which warns on Python 3.12; raise it.
 
 Done when: upstream's remaining tests pass, the new tests pass, and thinkai's test suite passes
 with its dependency pointed at the new fork.
