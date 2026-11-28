@@ -224,7 +224,16 @@ From the interviews on 27 November 2026.
     line style, not color alone. The rest of thinkai's `_plot.py` stays in thinkai, since the
     plot style itself is the datascience fork's.
 
-Decisions 22-26 were made on 28 November 2026, and 27-36 later that day.
+37. **New messages approved**: `grader.export` says when it can't save (`This notebook can't be
+    saved automatically here, ...`), when the save didn't finish (`..., so nothing was exported.
+    ...`), and when saving is slow; `animate` names a parameter missing from a frame and refuses
+    Figure settings with `fig=`; the red box adds `More about {function}: {link}`; `maps` raises
+    its existing messages (`at least` spelled right).
+38. **`cs104`'s `interact` works as thinkai's does**: the function runs into one display that each
+    move replaces, sliders start in the middle, and without live widgets it shows the starting
+    picture. One engine for both courses.
+
+Decisions 22-26 were made on 28 November 2026, and 27-38 later that day.
 
 ## Still to settle
 
