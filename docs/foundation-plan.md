@@ -169,11 +169,31 @@ From the interviews on 27 November 2026.
     Each fix is listed in `SYNCING.md` of the matching new repository and carried over before
     Phase 5.
 
+22. **The warn-or-raise switch** (decision 15) is `datascience.errors.set_mistakes('warn' |
+    'raise')`, `'warn'` by default; thinkai calls `set_mistakes('raise')` on import. Every quiet
+    mistake goes through one helper. A mistake that cannot be a warning (a wrong method name, an
+    unknown column) raises in both courses.
+23. **Quiet mistakes warn with `LibraryWarning`** (a `UserWarning`), shown as the message alone,
+    without Python's file-and-line prefix; `cs104` restyles it. The quiet mistakes are the three
+    `where`s that cannot match: wrong capitals or spaces, text against numbers, a number against
+    text.
+24. **A `LibraryError` is also the error raised there today** (`ValueError`, `IndexError`,
+    `TypeError`, `AttributeError`), so `except ValueError` and `hasattr` keep working.
+25. **The messages that move** are thinkai's, word for word, except `with_columns`' example, which
+    uses `make_array` instead of lists. thinkai keeps the messages about its own features
+    (`split(test=, train=)`, `with_word_counts`, `with_categories_as_numbers`, its `hist`, the model
+    checks, the file readers) and the pointers for names that are real methods in CS104 (`.columns`,
+    `.append`, `.with_column`) or are about models.
+26. **`drop` of an unknown column raises**, like every other unknown column (it now returns the
+    table unchanged). **`len(t)` stays** the number of columns in the fork, since a Table is a
+    mapping; thinkai keeps its own error. **`group` with a function that cannot summarize text
+    stays as it is** in the fork; thinkai keeps dropping the blank column.
+
+Decisions 22-26 were made on 28 November 2026.
+
 ## Still to settle
 
-- **How the warn-or-raise switch works** (decision 15): a setting in the fork that a course package
-  flips on import. A wrong method name cannot be a warning (there is nothing to return), so it
-  raises in both courses.
+Nothing at present.
 
 ## Plan
 
@@ -281,4 +301,4 @@ sync should be clean if the features stay in their own small commits.
    the old fork had been running upstream's version since its July 2023 fork point, and 7.0.0 has
    it too. Timed on 7.0.0's regex: 0.01 ms for a 20-character name, 33 ms for 2,000. It matches
    the fork's results on ordinary lines and also blanks `d[k] = 5  # SOLUTION`, which ours did not.
-2. The exact mechanism of the warn-or-raise switch.
+2. ~~The exact mechanism of the warn-or-raise switch.~~ Settled by decision 22.
