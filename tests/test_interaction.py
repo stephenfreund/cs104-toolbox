@@ -129,3 +129,70 @@ def test_html_interact_escapes_values(shown, tmp_path, monkeypatch):
     page = shown[-1]
     assert "</script>\\n" not in page.split("<script>")[1].split("</script>")[0]
     assert "&lt;b&gt;" in page
+
+
+# interact, as thinkai's (decision 38)
+
+
+def test_interact_without_widgets_draws_the_start(capsys, monkeypatch):
+    import cs104.interaction as interaction
+
+    pages = []
+    monkeypatch.setattr(interaction, "display", lambda item, display_id=None: pages.append(item))
+    seen = []
+    interact(lambda n, kind, table: seen.append((n, kind, table)), n=Slider(1, 9), kind=Choice("a", "b"), table=Fixed("t"))
+    assert seen == [(5, "a", "t")]
+    assert interaction.NO_WIDGETS in capsys.readouterr().out
+    assert len(pages) == 1
+
+
+def test_interact_redraws_one_display_in_place(monkeypatch):
+    import ipywidgets
+    from datascience import Table
+    from IPython.core.interactiveshell import InteractiveShell
+
+    import cs104.interaction as interaction
+
+    shown, updates = [], []
+
+    class Handle:
+        def update(self, item):
+            updates.append(item)
+
+    InteractiveShell.instance()  # so the function's own displays can be captured
+
+    def fake_display(item, display_id=None):
+        shown.append(item)
+        return Handle() if display_id else None
+
+    monkeypatch.setattr(interaction, "_widgets_available", lambda: True)
+    monkeypatch.setattr(interaction, "display", fake_display)
+
+    def picture(amount, kind, table):
+        print(f"amount is {amount}")
+        return table.with_columns("kind", make_array(kind))
+
+    table = Table().with_columns("a", make_array(1))
+    assert interact(picture, amount=Slider(0, 1, 0.25), kind=Choice("x", "y"), table=Fixed(table)) is None
+    controls, first = shown
+    assert isinstance(controls, ipywidgets.VBox) and len(controls.children) == 2  # no widget for Fixed
+    assert "amount is 0.5" in first.data and "<table" in first.data
+    controls.children[1].value = "y"
+    assert len(updates) == 1 and "amount is 0.5" in updates[0].data and "<td>y" in updates[0].data
+
+
+def test_interact_shows_a_chart_once(monkeypatch):
+    import matplotlib.pyplot as plt
+    from datascience import Table
+
+    import cs104.interaction as interaction
+
+    pages = []
+    monkeypatch.setattr(interaction, "_widgets_available", lambda: False)
+    monkeypatch.setattr(interaction, "display", lambda item, display_id=None: pages.append(item))
+
+    def chart(n):
+        Table().with_columns("x", np.arange(n), "y", np.arange(n)).plot("x")
+
+    interact(chart, n=Slider(2, 10))
+    assert plt.get_fignums() == []  # shown in the picture, not again when the cell ends

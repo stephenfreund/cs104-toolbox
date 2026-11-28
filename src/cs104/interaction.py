@@ -18,6 +18,7 @@ __all__ = [
 ]
 
 import contextlib
+import functools
 import html
 import io
 from numbers import Integral, Real
@@ -603,10 +604,71 @@ def html_interact(f, /, max_choices=256, **kwargs):
     )
 
 
+# The wording of thinkai's interact, which this one is (decision 38).
+NO_WIDGETS = "Sliders need a live notebook, so here's the picture for the starting values."
+
+
+def _start(control):
+    """The value a control starts at: the middle of a Slider, the first Choice."""
+    if isinstance(control, Slider):
+        low, high, step = control._v
+        return low + round((high - low) / 2 / step) * step
+    if isinstance(control, Choice):
+        return control._v[0]
+    if isinstance(control, CheckBox):
+        return control._v
+    return control._value
+
+
+def _widgets_available():
+    """Whether interactive widgets can actually appear: a live notebook."""
+    from .context import in_jupyter
+
+    return in_jupyter()
+
+
+def _as_html(captured):
+    """Printed text, then each table or chart, as HTML text."""
+    parts = []
+    if captured.stdout:
+        parts.append(f"<pre>{html.escape(captured.stdout)}</pre>")
+    for output in captured.outputs:
+        data, metadata = output.data, output.metadata or {}
+        if "image/png" in data:
+            size = metadata.get("image/png", {})
+            width = f' width="{size["width"]}"' if "width" in size else ""
+            parts.append(f'<img src="data:image/png;base64,{data["image/png"]}"{width}>')
+        elif "text/html" in data:
+            parts.append(data["text/html"])
+        elif "text/plain" in data:
+            parts.append(f"<pre>{html.escape(data['text/plain'])}</pre>")
+    return "\n".join(parts)
+
+
+def _picture(f, values):
+    """Run the function and gather everything it shows, printed text, tables, and charts, as one
+    piece of HTML."""
+    from IPython.display import display as show  # captured below
+    from IPython.utils.capture import capture_output
+
+    before = set(plt.get_fignums())
+    with capture_output() as captured:
+        result = f(**values)
+        # Charts would otherwise appear only when the cell finishes.
+        for number in plt.get_fignums():
+            if number not in before:
+                show(plt.figure(number))
+                plt.close(number)
+        if result is not None:
+            show(result)
+    return HTML(_as_html(captured))
+
+
 @doc_tag("interact")
 def interact(f, /, **kwargs):
     """
-    Create an interactive visualization.
+    Create an interactive visualization: rerun a function each time you move a slider or pick
+    from a menu, to watch its picture change.
 
     Parameters:
     - f: the function to visualize.  Most likely, f will create a plot
@@ -621,5 +683,30 @@ def interact(f, /, **kwargs):
 
     interact(mult, x=Slider(0,10,0.5), y=Choice(1,2,4), z=Fixed(5))
     """
-    widgets = make_widgets(f, kwargs)
-    ipywidgets.interact(f, **widgets)
+    check_parameters(f, kwargs)
+    starts = {key: _start(control) for key, control in kwargs.items()}
+    if not _widgets_available():
+        print(NO_WIDGETS)
+        display(_picture(f, starts))
+        return None
+
+    # The controls become widgets. The function's output goes into one display that each move
+    # replaces through its handle. (An Output widget would also work in Jupyter, but it can stall
+    # tools that run notebooks without a browser, such as nbconvert.)
+    @functools.wraps(f)
+    def same_inputs(**values):
+        """Stands in for the function, so the widgets are built without running it."""
+
+    built = ipywidgets.interactive(same_inputs, **make_widgets(same_inputs, kwargs))
+    shown = [w for w in built.kwargs_widgets if isinstance(w, ipywidgets.DOMWidget)]  # not Fixed values
+    for widget in shown:
+        widget.value = starts[widget.description]
+    display(ipywidgets.VBox(shown))
+    handle = display(_picture(f, built.kwargs), display_id=True)
+
+    def moved(change):
+        handle.update(_picture(f, built.kwargs))
+
+    for widget in shown:
+        widget.observe(moved, names="value")
+    return None
