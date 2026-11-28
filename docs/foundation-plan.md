@@ -281,8 +281,12 @@ From the interviews on 27 November 2026.
     `cs104-hub` env, built from the course's lockfile) and the scores compared.
 53. **The toolbox is tagged `v1.0.0` when Phase 5 passes**; thinkai, the course configuration,
     and the wrap-up lecture then pin that tag.
-54. **The site build is tried with ipywidgets 8** on jupyter-book 0.13.2, on the new stack, and
-    its lecture pages compared with today's.
+54. **The site builds in its own venv.** jupyter-book 0.13.2 needs myst-nb 0.13, which requires
+    ipywidgets < 8, and the course stack needs ipywidgets 8 (cs104-toolbox, and otter 7 through the
+    fork), so they can't share an environment (found 28 November 2026; at first the plan was to
+    try ipywidgets 8 with jupyter-book 0.13.2). `requirements-site.in` holds the book in
+    `_site_venv` (`make site-env`), whose `python3` kernel is the course environment's Python, so
+    the book runs the lectures on the new stack. Its lecture pages are compared with today's.
 55. **The course environment moves to the new stack throughout**: the new repositories at their
     tags in `sitedata/config.yaml`, `requirements.in` (its hub-parity pins raised to the tested
     versions, then refrozen) and the new-semester checklist, and `python_version: 3.12` in every
