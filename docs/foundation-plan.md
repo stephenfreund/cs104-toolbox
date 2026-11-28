@@ -193,7 +193,12 @@ Decisions 22-26 were made on 28 November 2026.
 
 ## Still to settle
 
-Nothing at present.
+- **CS104's `nbfreeze`** (`cs104/util/nbfreezer/nbfreeze.py`), to settle in Phase 3 step 3 with the
+  new form of otter tests. Proposed, 28 November 2026: its test directives (`# HIDDEN`,
+  `# SUBMIT_ONLY`, `# FAILURE:`, `# SUCCESS:`, `# MESSAGE:`) and perhaps its freezing of
+  non-solution cells move into the otter fork's `otter assign`; its shorthand (`# BQ`, `# ES;BT`,
+  ...), house style, config substitution, and reports become a course build command in
+  `cs104-toolbox`; its rewrite of `check(...)` into `check_str(...)` is dropped (decisions 8, 13).
 
 ## Plan
 
