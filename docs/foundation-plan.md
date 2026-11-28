@@ -270,8 +270,27 @@ From the interviews on 27 November 2026.
 49. **thinkai uses the fork's approved wording** for the Table mistakes (decisions 14, 25, 33),
     raised as `ThinkAIError` through `set_mistakes('raise', error=ThinkAIError)`; thinkai's tests
     change only where that wording did.
+50. **Version floors stay at the versions tested** (numpy 2.5.5, pandas 3.1.1, matplotlib 3.11.2,
+    scipy 1.18.1, IPython 9.19); thinkai's floors for the packages it shares match them.
+51. **Phase 5 works on a branch `foundation` of the course repository**, in a separate worktree
+    (`/Users/freund/other/cs104-foundation`), so the Spring checkout is untouched. Its home is the
+    private `stephenfreund/cs104`.
+52. **Real submissions are stood in for by synthetic ones** made from each solution notebook: the
+    blank notebook, one part wrong at a time, answers that raise errors, and answers just inside and
+    just outside each rewritten tolerance. Each is graded on both stacks (the old one in the
+    `cs104-hub` env, built from the course's lockfile) and the scores compared.
+53. **The toolbox is tagged `v1.0.0` when Phase 5 passes**; thinkai, the course configuration,
+    and the wrap-up lecture then pin that tag.
+54. **The site build is tried with ipywidgets 8** on jupyter-book 0.13.2, on the new stack, and
+    its lecture pages compared with today's.
+55. **The course environment moves to the new stack throughout**: the new repositories at their
+    tags in `sitedata/config.yaml`, `requirements.in` (its hub-parity pins raised to the tested
+    versions, then refrozen) and the new-semester checklist, and `python_version: 3.12` in every
+    assignment's configuration.
+56. **Assignments without solution notebooks are skipped** in Phase 5's grading (lab00, pre01,
+    pre11, project2, the midterm, datacleaning).
 
-Decisions 22-26 were made on 28 November 2026, and 27-49 later that day.
+Decisions 22-26 were made on 28 November 2026, and 27-56 later that day.
 
 ## Still to settle
 
