@@ -129,3 +129,33 @@ def test_the_handler_covers_pythons_errors_and_the_stop_button(monkeypatch):
     assert shown and shown[0].startswith("ZeroDivisionError: division by zero")
     assert sys.last_type is ZeroDivisionError  # for %debug
     shell.set_custom_exc((), None)
+
+
+def test_a_library_function_links_to_its_documentation(box):
+    text, markup = box("Table().with_columns('a')")
+    assert ("More about with_columns: https://cs104williams.github.io/assets/python-library-ref.html#with_columns"
+            in text)
+    assert '<a href="https://cs104williams.github.io/assets/python-library-ref.html#with_columns"' in markup
+
+
+def test_a_function_written_in_c_links_by_its_name(box):
+    text, _ = box("len(5)")
+    assert "More about len: https://cs104williams.github.io/assets/python-library-ref.html#len" in text
+
+
+def test_the_students_own_function_has_no_link(box):
+    text, _ = box("def half(a):\n    return a / 0", "half(2)")
+    assert "More about" not in text
+
+
+def test_nothing_is_wrapped():
+    import builtins
+
+    import numpy as np
+    from datascience import Table
+
+    import cs104  # noqa: F401
+
+    assert type(builtins.len).__name__ == "builtin_function_or_method"
+    assert Table.with_columns.__qualname__ == "Table.with_columns"
+    assert np.mean.__module__ == "numpy"

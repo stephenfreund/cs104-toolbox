@@ -199,11 +199,18 @@ def show_error(shell, etype, evalue, tb):
         details = _full_details(shell, etype, evalue, tb)
     except Exception:
         details = None
+    try:
+        from cs104.docs import doc_link
+
+        link = doc_link(tb, _said(evalue))
+    except Exception:
+        link = None  # the message matters more than the link
 
     # A course's error is headed by its own name: LibraryError, or a course's subclass of it.
     label = kind or ("" if issubclass(etype, KeyboardInterrupt) else etype.__name__)
     heading = ": ".join(part for part in (label, message) if part)
-    text = "\n\n".join([heading] + ([f"(Python's own message: {original})"] if original else []) + code_text)
+    more = [f"More about {link[0]}: {link[1]}"] if link else []
+    text = "\n\n".join([heading] + ([f"(Python's own message: {original})"] if original else []) + more + code_text)
 
     parts = ['<div style="font-size:14px;line-height:1.45;white-space:pre-wrap;">'
              + (f'<span style="color:#b00020;font-weight:bold;{MONO}font-size:14px;">{html.escape(kind)}'
@@ -212,6 +219,10 @@ def show_error(shell, etype, evalue, tb):
     if original:
         parts.append('<div style="margin-top:4px;font-size:12px;color:#777;">Python\'s own message: '
                      f'<span style="{MONO}font-size:12px;">{html.escape(original)}</span></div>')
+    if link:
+        name, url = (html.escape(part) for part in link)
+        parts.append(f'<div style="margin-top:4px;font-size:13px;">More about {name}: '
+                     f'<a href="{url}" target="_blank">{url}</a></div>')
     parts += code_html
     if details:
         parts.append(

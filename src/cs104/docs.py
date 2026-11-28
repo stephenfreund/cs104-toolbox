@@ -1,19 +1,18 @@
 """
-A package to tie library functions to their documentation entries.
-This is used to generate links in error messages to the webpage
-that decribes the offending function.  This code works in 
-conjunction with exception.py.
+Ties library functions to their entries in the course's documentation, so that the red error box
+can link to the page about the function that went wrong (decision 35).
 
-Most of the datascience and np library functions we use are baked 
-into this module.  If there are others, use the `@doc_tag` 
-decoration to connect a function to its documentation tag.
-
+Most of the datascience and numpy functions the course uses are listed here. If there are others,
+use the `@doc_tag` decorator to connect a function to its documentation tag. Nothing is wrapped:
+the box finds the function in the error's traceback, or for a function written in C (len, np.sqrt)
+by the name in Python's message.
 """
 
 __all__ = []
 
-import functools
 import builtins
+import inspect
+import re
 import numpy as np
 import datascience
 
@@ -110,76 +109,57 @@ def _url(path=None, tag=None):
         return _root + path
 
 
+_by_code = {}  # a function's code object -> (its name, its documentation URL)
+_by_name = {}  # a function's name -> its documentation URL, for functions written in C
+
+
+def _register(func, name, tag=None, path=None):
+    url = _url(path=path, tag=tag if tag is not None else name)
+    code = getattr(inspect.unwrap(func), "__code__", None)
+    if code is not None:
+        _by_code[code] = (name, url)
+    _by_name.setdefault(name, url)
+
+
 def doc_tag(tag=None, path=None):
     """
-    A function decorator that ties a function to the given tag
-    on the documentation page.
+    A function decorator that ties a function to the given tag on the documentation page. The
+    function itself is unchanged.
     """
 
     def decorator_tag(func):
-        @functools.wraps(func)
-        def wrapper(*args, **kwargs):
-            if tag is None:
-                __doc_url__ = _url(path=path, tag=func.__name__)
-            else:
-                __doc_url__ = _url(path=path, tag=tag)
-            result = func(*args, **kwargs)
-            return result
-
-        return wrapper
+        _register(func, func.__name__, tag, path)
+        return func
 
     return decorator_tag
 
 
-def _wrapper(tag, fn_name, func):
-    """The basic wrapper for a library function"""
+def doc_link(tb, message):
+    """(function name, documentation URL) for the library function an error happened in, or None.
 
-    # wraps keeps the function's signature, for help() and for explaining Python's errors.
-    @functools.wraps(func)
-    def call(*args, **kwargs):
-        __doc_url__ = _url(tag=tag)  # special name picked up in cs104.exceptions.
-        return func(*args, **kwargs)
-
-    wrapper = call
-    wrapper.__name__ = fn_name
-    wrapper.__doc__ = func.__doc__
-    return wrapper
-
-
-def _wrapper_static(tag, fn_name, module, func):
-    """The wrapper for a static library function"""
-
-    @classmethod
-    def call(*args, **kwargs):
-        __doc_url__ = _url(tag=tag)  # special name picked up in cs104.exceptions.
-        return func.__get__(args[0], module)(*args[1:], **kwargs)
-
-    wrapper = call
-    wrapper.__name__ = fn_name
-    wrapper.__doc__ = func.__doc__
-    return wrapper
+    That is the first listed function the student's code called on its way to the error, or else a
+    function written in C that Python's message names, such as len() or sqrt().
+    """
+    frames = []
+    while tb is not None:
+        frames.append(tb.tb_frame)
+        tb = tb.tb_next
+    students = [i for i, frame in enumerate(frames) if frame.f_globals.get("__name__") == "__main__"]
+    for frame in frames[students[-1] + 1 if students else 0:]:
+        if frame.f_code in _by_code:
+            return _by_code[frame.f_code]
+    for name in re.findall(r"\b(\w+)\(\)", message):
+        if name in _by_name:
+            return name, _by_name[name]
+    return None
 
 
-# Iterate over all functions to wrap, calling the appropriate
-# wrapper function on each.
 for module, fn_names in _libs_to_wrap:
-    for fn_name in fn_names:
-        if type(fn_name) == str:
-            # tag is same as function name
-            original_function = module.__dict__[fn_name]
-            wrapper = _wrapper(fn_name, fn_name, original_function)
-        elif len(fn_name) == 2:
-            # tag is different than function name
-            fn_name, tag = fn_name
-            original_function = module.__dict__[fn_name]
-            wrapper = _wrapper(tag, fn_name, original_function)
+    for entry in fn_names:
+        if type(entry) == str:
+            fn_name, tag = entry, entry  # tag is same as function name
         else:
-            # function may be a static method
-            fn_name, tag, is_static = fn_name
-            original_function = module.__dict__[fn_name]
-            if is_static:
-                wrapper = _wrapper_static(tag, fn_name, module, original_function)
-            else:
-                wrapper = _wrapper(tag, fn_name, original_function)
-
-        setattr(module, fn_name, wrapper)
+            fn_name, tag = entry[0], entry[1]  # tag is different than function name
+        function = module.__dict__[fn_name]
+        function = getattr(function, "__func__", function)  # a static or class method
+        _register(function, "Table" if fn_name == "__init__" else fn_name, tag)
