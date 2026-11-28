@@ -281,7 +281,7 @@ From the interviews on 27 November 2026.
     `cs104-hub` env, built from the course's lockfile) and the scores compared.
 53. **The toolbox is tagged `v1.0.0` when Phase 5 passes**; thinkai, the course configuration,
     and the wrap-up lecture then pin that tag.
-54. **The site builds in its own venv.** jupyter-book 0.13.2 needs myst-nb 0.13, which requires
+54. *(Replaced by decision 57.)* **The site builds in its own venv.** jupyter-book 0.13.2 needs myst-nb 0.13, which requires
     ipywidgets < 8, and the course stack needs ipywidgets 8 (cs104-toolbox, and otter 7 through the
     fork), so they can't share an environment (found 28 November 2026; at first the plan was to
     try ipywidgets 8 with jupyter-book 0.13.2). `requirements-site.in` holds the book in
@@ -293,8 +293,18 @@ From the interviews on 27 November 2026.
     assignment's configuration.
 56. **Assignments without solution notebooks are skipped** in Phase 5's grading (lab00, pre01,
     pre11, project2, the midterm, datacleaning).
+57. **The site moves to Jupyter Book 2** (jupyter-book 2.2, mystmd), started fresh rather than
+    from July's attempt (commit `4651acee`), in **one environment for everything**: course stack,
+    lab builds, and site. JB2 doesn't limit ipywidgets, so the split of decision 54 goes.
+58. **The calendar is a MyST page**: `calendar.py` writes it from `calendar.yaml` as cards, one per
+    class day, a row per week, with a "This week" link at the top to the current week, computed at
+    build time from `upto_date`.
+59. **Lectures are book pages**, executed and rendered by JB2 with the site's navigation;
+    `nblecture` adds an "Open on JupyterHub" nbgitpuller link to each one's masthead.
+60. **The myst book theme, with light touches**: the course logo, colors, and favicon.
+61. **New URLs only**: JB2's folder-style addresses, with no redirects from the old `.html` ones.
 
-Decisions 22-26 were made on 28 November 2026, and 27-56 later that day.
+Decisions 22-26 were made on 28 November 2026, and 27-61 later that day.
 
 ## Still to settle
 
