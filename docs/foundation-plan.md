@@ -210,7 +210,21 @@ From the interviews on 27 November 2026.
     and 1", the error box is headed by the error's own class name, and test runs set
     `CS104_STRICT_CHECKS`. A passing `check` prints its ✅ line in both courses.
 
-Decisions 22-26 were made on 28 November 2026, and 27-33 later that day.
+34. **Improvements to the old `cs104` code** (from a review of everything but `inference.py`,
+    which stays as it is), each with tests: `interaction.py` (`html_interact`'s endless loop, its
+    lost printed output, `Slider`'s arguments, a parameter named `f`, dead code, escaping);
+    `animation.py` (the student's random state restored, the figure closed on an error, clear
+    errors, docstring); `maps.py` (table checks that raise, `staticmethod`, "palette");
+    `export.py` (no fixed wait and no hidden errors: every failure says what to do);
+    `context.py` (`in_otter` deleted, `in_jupyter` fixed). New messages come for approval.
+35. **`docs.py` no longer wraps** builtins, numpy, or Table methods; `doc_tag` stays as a
+    decorator that does nothing, and the red box adds the course documentation link for the
+    failing function.
+36. **`distinguish` moves into `cs104`**: CS104's plots, too, tell groups apart by marker, hatch, or
+    line style, not color alone. The rest of thinkai's `_plot.py` stays in thinkai, since the
+    plot style itself is the datascience fork's.
+
+Decisions 22-26 were made on 28 November 2026, and 27-36 later that day.
 
 ## Still to settle
 
