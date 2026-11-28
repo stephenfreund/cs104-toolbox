@@ -253,6 +253,12 @@ Progress, 27 November 2026 (branch `foundation`, not pushed; conda env `cs104-fo
   and `get_coordinates`' drop. Upstream pins pytest 7.1.2, which warns on Python 3.12; raise it.
 - Step 6 done (28 November 2026): `pyproject.toml` (version 1.0.0), the new CI workflow, and
   `SYNCING.md`. 443 tests pass on Python 3.12 and 3.13.
+- **Phase 1 done (28 November 2026).** thinkai's suite, unchanged, against the fork (env
+  `cs104-foundation`, with the old `cs104` toolbox): 812 passed, 1 skipped, 1 failed. The failure
+  is `test_pages_can_be_finished`, which needs Node's `playwright`, not installed on this machine;
+  it fails the same way on the old stack. On the old stack (env `thinkai`), two more fail that pass
+  on the fork: `test_neighbors_at_the_same_distance_are_taken_in_table_order` ('ham' for 'spam')
+  and `test_built_files_are_current` (`counting.js` differs).
 
 Done when: upstream's remaining tests pass, the new tests pass, and thinkai's test suite passes
 with its dependency pointed at the new fork.
