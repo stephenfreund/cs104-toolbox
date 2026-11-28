@@ -220,6 +220,9 @@ Nothing at present.
    `test_foundation.py`) as the starting tests.
 6. Move packaging to `pyproject.toml`, set a version that marks the fork (for example
    `0.18.1+cs104.1`), and add a `SYNCING.md` listing every deliberate difference from upstream.
+   (28 November 2026: the version is the fork's own, 1.0.0; `pyproject.toml` replaces every other
+   packaging file and requires at least the library versions tested; CI runs on 3.12 and 3.13 and
+   no longer deploys docs.)
 
 Progress, 27 November 2026 (branch `foundation`, not pushed; conda env `cs104-foundation`):
 
@@ -248,6 +251,8 @@ Progress, 27 November 2026 (branch `foundation`, not pushed; conda env `cs104-fo
   `tick_labels`, the `test_maps` and `to_df` doctest changes, plotly's removal, the Plot fixes,
   `datascience.errors` and `__fork__`, every mistake message and the docstrings changed for them,
   and `get_coordinates`' drop. Upstream pins pytest 7.1.2, which warns on Python 3.12; raise it.
+- Step 6 done (28 November 2026): `pyproject.toml` (version 1.0.0), the new CI workflow, and
+  `SYNCING.md`. 443 tests pass on Python 3.12 and 3.13.
 
 Done when: upstream's remaining tests pass, the new tests pass, and thinkai's test suite passes
 with its dependency pointed at the new fork.
