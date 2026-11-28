@@ -470,7 +470,26 @@ Progress, 28 November 2026 (thinkai branch `foundation`, not pushed):
   was.
 - **Updated:** thinkai's `CLAUDE.md`, and the design doc's notes on dependencies, `_errors.py`,
   `cs104`'s role, `check`, and Table mistakes.
-- **To do:** push thinkai's `foundation` branch, when you say so.
+- **Pushed** (28 November 2026).
+
+Friction between thinkai and the new stack, assessed 28 November 2026 against thinkai before
+Phase 4 (`d02c024`):
+
+- **Same:** import time (1.33 s), the heavy libraries loaded, warnings (other libraries' were
+  already silenced), and every error's message.
+- **Fixed, three regressions:**
+  - A scatter of large numbers gained ticks beyond the data and a wider axis. The merge had added
+    `set_xticks` to `_vertical_x`; it now sets only the ticks in view (datascience `v1.0.2`). This
+    affected CS104's charts too.
+  - A misspelled method was headed `_NoSuchMethod`. cs104's box now names a course error by its
+    first public class.
+  - Full Details showed steps and file paths inside datascience and cs104. cs104 gained
+    `_error_box.hide_frames(...)`, and thinkai hides both (decision 47).
+- **Checked after the fixes:** the whole textbook rebuilt, every chart compared pixel by pixel.
+  The only differences are noise: torch's dated warning, a `seed=None` sample, a 7th-digit float in
+  9.4, and one dot moved by a pixel in 12.1.
+- **Open:** the version floors that the fork and toolbox impose on thinkai; and the message for the
+  wrong datascience, which names cs104 to a thinkai student.
 
 ### Phase 5: CS104 materials (Spring and Summer 2027)
 
