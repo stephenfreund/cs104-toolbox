@@ -12,7 +12,7 @@ license-files = ["LICENSE"]
 authors = [{ name = "Stephen Freund" }, { name = "Katie Keith" }]
 requires-python = ">=3.12"
 dependencies = [
-    "datascience @ git+https://github.com/stephenfreund/cs104-datascience@v1.0.0",
+    "datascience @ git+https://github.com/stephenfreund/cs104-datascience@v1.0.1",
     "ansi2html",
     "ipylab",
     "ipython>=9.19",
@@ -24,7 +24,7 @@ dependencies = [
 
 [project.optional-dependencies]
 # cs104.export submits through Otter, which a course's environment installs anyway.
-otter = ["otter-grader[grading,plugins] @ git+https://github.com/stephenfreund/cs104-otter-grader@v1.0.0"]
+otter = ["otter-grader[grading,plugins] @ git+https://github.com/stephenfreund/cs104-otter-grader@v1.0.1"]
 test = ["ipykernel", "nbmake>=1.5", "pytest>=8"]
 
 [project.scripts]
