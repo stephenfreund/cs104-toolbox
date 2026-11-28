@@ -246,16 +246,23 @@ From the interviews on 27 November 2026.
     first said), so every course plot gets it without wrapping. The `interact` notice "Sliders need
     a live notebook, so here's the picture for the starting values." is approved.
 
-Decisions 22-26 were made on 28 November 2026, and 27-42 later that day.
+43. **otter shows a failed `check` as `check`'s own report, trimmed**: `❌ q1.1: x == 2`, then
+    `check`'s lines (`x is 3`, `it should be 2`), without its "Not yet" heading or a repeated
+    statement; a passing case is `✅ q1.1: x == 2`.
+44. **An instructor's failure message is shown above `check`'s report**, not instead of it.
+45. **The test-cell directives** (`# HIDDEN`, `# SUBMIT_ONLY`, `# FAILURE:`, `# SUCCESS:`) **stay
+    in CS104's build command**, `nbfreeze`'s successor in `cs104-toolbox`, which keeps writing
+    otter's TEST CONFIG blocks; otter assign is unchanged for them. The build command no longer
+    rewrites `check` into `check_str`, and writes messages only where the master gives one.
+46. **Step 4**: the old test notebooks run in CI with nbmake; `inference.py` gets tests (and no
+    changes); one CS104 lecture notebook per unit is chosen for the done-when check.
+
+Decisions 22-26 were made on 28 November 2026, and 27-46 later that day.
 
 ## Still to settle
 
-- **CS104's `nbfreeze`** (`cs104/util/nbfreezer/nbfreeze.py`), to settle in Phase 3 step 3 with the
-  new form of otter tests. Proposed, 28 November 2026: its test directives (`# HIDDEN`,
-  `# SUBMIT_ONLY`, `# FAILURE:`, `# SUCCESS:`, `# MESSAGE:`) and perhaps its freezing of
-  non-solution cells move into the otter fork's `otter assign`; its shorthand (`# BQ`, `# ES;BT`,
-  ...), house style, config substitution, and reports become a course build command in
-  `cs104-toolbox`; its rewrite of `check(...)` into `check_str(...)` is dropped (decisions 8, 13).
+- ~~CS104's `nbfreeze`~~: settled by decision 45; all of it becomes a build command in
+  `cs104-toolbox`.
 
 ## Plan
 
