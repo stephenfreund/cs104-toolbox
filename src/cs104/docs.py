@@ -134,6 +134,8 @@ def doc_tag(tag=None, path=None):
 def _wrapper(tag, fn_name, func):
     """The basic wrapper for a library function"""
 
+    # wraps keeps the function's signature, for help() and for explaining Python's errors.
+    @functools.wraps(func)
     def call(*args, **kwargs):
         __doc_url__ = _url(tag=tag)  # special name picked up in cs104.exceptions.
         return func(*args, **kwargs)
