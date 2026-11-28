@@ -17,20 +17,23 @@ __all__ = [
     "html_interact",
 ]
 
-from concurrent.futures import ThreadPoolExecutor, as_completed
-from numbers import Integral
+import contextlib
+import html
+import io
+from numbers import Integral, Real
 import os
 import json
 import textwrap
 from IPython.display import display, HTML
 import ipywidgets
 import numpy as np
-import uuid
 import itertools
 import matplotlib.pyplot as plt
 from datascience import Table, Plot, Figure
 from abc import ABC, abstractmethod
 
+
+from datascience import errors as _errors
 
 from .docs import doc_tag
 import inspect
@@ -69,13 +72,14 @@ _style = """
 
     .interact-output {
         margin-top: 10px;
-        background-color: white important!;
+        background-color: white !important;
     }
     </style>
     """
 
 
-def uuid():
+def _new_uid():
+    """A new id for a control's HTML elements."""
     global counter
     counter += 1
     return f"i_{counter}"
@@ -83,7 +87,7 @@ def uuid():
 
 class Control(ABC):
     def __init__(self):
-        self._uid = uuid()
+        self._uid = _new_uid()
 
     def __str__(self):
         return str(self._v)
@@ -106,7 +110,7 @@ class Control(ABC):
 
     @abstractmethod
     def _downsample(self):
-        pass
+        """Use fewer values, about half as many. Returns whether there are fewer now."""
 
     @abstractmethod
     def _format(self, v):
@@ -136,7 +140,7 @@ class Fixed(Control):
         return [self._value]
 
     def _downsample(self):
-        pass
+        return False
 
     def _format(self, v):
         return None
@@ -182,7 +186,7 @@ class CheckBox(Control):
         return [True, False]
 
     def _downsample(self):
-        pass
+        return False
 
     def _format(self, v):
         return "true" if v else "false"
@@ -205,16 +209,26 @@ class Slider(Control):
         same meaning as above.
         """
         super().__init__()
-        if np.shape(args) == (1, 2) or np.shape(args) == (1, 3):
-            args = args[0]
-        if np.shape(args) != (2,) and np.shape(args) != (3,):
-            raise ValueError(f"{args} is not a valid range for a Slider.")
-
-        if np.shape(args) == (2,):
+        if len(args) == 1 and np.shape(args[0]) in ((2,), (3,)):
+            args = args[0]  # an array of the two or three values
+        args = tuple(v.item() if isinstance(v, np.generic) else v for v in args)
+        if len(args) not in (2, 3):
+            raise _errors._error(f"{args} is not a valid range for a Slider.", ValueError)
+        for name, value in zip(("low", "high", "step"), args):
+            if not isinstance(value, Real) or isinstance(value, bool):
+                raise _errors._error(
+                    f"A Slider's {name} must be a number, not {value!r}. Example: Slider(0, 10).", TypeError)
+        low, high = args[:2]
+        if low >= high:
+            raise _errors._error(
+                f"A Slider goes from low to high, so {low} should be less than {high}.", ValueError)
+        if len(args) == 2:
             if all(isinstance(_, Integral) for _ in args):
                 args += (1,)  # default step of 1 -- see ipywidgets code
             else:
                 args += (0.1,)  # default step of 0.1
+        if args[2] <= 0:
+            raise _errors._error(f"A Slider's step must be more than 0, not {args[2]}.", ValueError)
 
         self._v = args
 
@@ -251,29 +265,24 @@ class Slider(Control):
 
     def _values(self):
         start, stop, step = self._v
-        range = np.arange(start, stop + step, step)
         values = np.arange(start, stop + step, step)
         if values[-1] > stop:
             values = values[:-1]
         return values
 
     def _downsample(self):
-        # self._v = (self._v[0], self._v[1], 2 * self._v[2])
         start, end, step = self._v
-        original_points = np.arange(start, end + step, step)
-        
-        # Calculate the total number of points
-        num_points = len(original_points)
-        
-        # Create a new set of points with half the number of points
-        new_num_points = num_points // 2
-        
-        # Calculate the new step size
+        # About half as many points, keeping both ends; a Slider keeps at least two.
+        new_num_points = len(self._values()) // 2
+        if new_num_points < 2:
+            return False
         new_step = (end - start) / (new_num_points - 1)
         if isinstance(step, int):
-            new_step = int(new_step)
-
-        self._v = (self._v[0], self._v[1], new_step)
+            new_step = max(1, int(new_step))
+        if new_step <= step:
+            return False
+        self._v = (start, end, new_step)
+        return True
 
 
     def _format(self, v):
@@ -299,11 +308,15 @@ class Choice(Control):
         if len(args) == 1 and np.shape(args[0]) != ():
             args = args[0]
         self._v = list(args)
+        if not self._v:
+            raise _errors._error(
+                "A Choice needs at least one value to pick from: Choice('a', 'b').", ValueError)
 
     def _html(self, name):
         uid = self._uid
         options = "".join(
-            [f'<option data-value="{v}" value="{v}">{v}</option>' for v in self._v]
+            [f'<option data-value="{html.escape(str(v))}" value="{html.escape(str(v))}">{html.escape(str(v))}</option>'
+             for v in self._v]
         )
         return textwrap.dedent(
             f"""\
@@ -333,7 +346,11 @@ class Choice(Control):
         indices = np.linspace(
             0, len(self._v) - 1, len(self._v) // 2 + 1, endpoint=True, dtype=int
         )
-        self._v = [self._v[i] for i in indices]
+        fewer = [self._v[i] for i in dict.fromkeys(indices)]
+        if len(fewer) >= len(self._v):
+            return False
+        self._v = fewer
+        return True
 
     def _format(self, v):
         return str(v)
@@ -357,20 +374,12 @@ def create_csv_line(values):
 
 
 def _permutations(f, kwargs):
-    # def image_height(v):
-    #     if (v == None and plt.get_fignums()) or type(v) == Plot or type(v) == Figure:
-    #         fig = plt.gcf()
-    #         fig.set_tight_layout(True)
-    #         size = fig.get_size_inches() * fig.dpi  # size in pixels
-    #         return size[1]
-    #     else:
-    #         return None
-
-    def htmlify(v):
-        if (v == None and plt.get_fignums()) or type(v) == Plot or type(v) == Figure:
+    def htmlify(v, printed):
+        """What the function showed for one setting: its plot, its value, or what it printed."""
+        if (v is None and plt.get_fignums()) or type(v) == Plot or type(v) == Figure:
             fig = plt.gcf()
-            fig.set_tight_layout(True)
-            fid = uuid()
+            fig.set_layout_engine("tight")
+            fid = _new_uid()
 
             os.makedirs("images", exist_ok=True)
             prefix = os.getenv("LECTURE_NAME", "ex")
@@ -383,18 +392,22 @@ def _permutations(f, kwargs):
             plt.close("all")
             return filename, size[1]
 
+        shown = f"<pre>{html.escape(printed)}</pre>" if printed else ""
+        if v is None:
+            return shown or "<pre>None</pre>", None
         if hasattr(v, "_repr_html_"):
-            return v._repr_html_(), None  # yep, fancy format!
-        else:
-            return f"<pre>{v}</pre>", None
+            return shown + v._repr_html_(), None  # yep, fancy format!
+        return shown + f"<pre>{html.escape(str(v))}</pre>", None
 
     def precompute(f, fixed, params):
         keys = [(x, v) for (x, (_, v)) in params]
         values = [(x, v) for (x, (v, _)) in params]
-        result = f(**(dict(values) | dict(fixed)))
+        printed = io.StringIO()
+        with contextlib.redirect_stdout(printed):
+            result = f(**(dict(values) | dict(fixed)))
         key = create_csv_line((list(zip(*keys))[1]))
-        html, iheight = htmlify(result)
-        return (key, html), iheight
+        shown, iheight = htmlify(result, printed.getvalue())
+        return (key, shown), iheight
 
     lists = [
         [(param, (v, control._format(v))) for v in control._values()]
@@ -418,37 +431,48 @@ def _permutations(f, kwargs):
         try:
             Table.max_str_rows = 30
 
-            (key, html), iheight = precompute(f, fixed, res[0])
-            precomputed = [(key, html)]
-
-            num_cores = 1
-
-            with ThreadPoolExecutor(max_workers=num_cores) as executor:
-                futures = [
-                    executor.submit(precompute, f, fixed, params) for params in res[1:]
-                ]
-                for future in as_completed(futures):
-                    (key, html), height = future.result()
-                    precomputed.append((key, html))
+            (key, shown), iheight = precompute(f, fixed, res[0])
+            precomputed = [(key, shown)]
+            for params in res[1:]:
+                (key, shown), _ = precompute(f, fixed, params)
+                precomputed.append((key, shown))
             return dict(precomputed), iheight
         finally:
             Table.max_str_rows = max_str_rows
 
 
+def _script_json(data):
+    """JSON to put inside a <script>, where the text </script> would end it."""
+    return json.dumps(data, indent=2).replace("</", "<\\/")
+
+
 def check_parameters(f, kwargs):
-    parameter_names = inspect.signature(f).parameters.keys()
-
-    missing = [p for p in parameter_names if p not in kwargs]
-    if missing != []:
-        raise ValueError(
-            f"Missing arguments to interact: {', '.join(missing)}.  You must provide an argument for each parameter of {f.__name__}."
-        )
-
-    for param, value in kwargs.items():
-        if not issubclass(type(value), Control):
-            raise ValueError(
-                f"Parameter for {param} is not a control -- did you mean {param}=Fixed(...)?"
-            )
+    """Explain a call to interact that can't work, in the wording of docs/phase3-messages.md."""
+    if not callable(f):
+        raise _errors._error(
+            f"interact needs a function to rerun, but got {f!r}. "
+            "Define one with def, then pass its name without parentheses: interact(my_function, ...).",
+            TypeError)
+    name = getattr(f, "__name__", "the function")
+    inputs = list(inspect.signature(f).parameters)
+    missing = [p for p in inputs if p not in kwargs]
+    if missing:
+        listed = ", ".join(missing)
+        raise _errors._error(
+            f"{name} needs a control for each of its inputs, and these have none: {listed}. "
+            f"Add one, such as {missing[0]}=Slider(0, 10), or {missing[0]}=Fixed(value) to keep it the same.",
+            ValueError)
+    extra = [c for c in kwargs if c not in inputs]
+    if extra:
+        raise _errors._error(
+            f"{name} has no input called '{extra[0]}'. Its inputs are: {', '.join(inputs) or 'none'}.",
+            ValueError)
+    for key, control in kwargs.items():
+        if not isinstance(control, Control):
+            raise _errors._error(
+                f"{key}={control!r} isn't a control. Use Slider(low, high), Choice(...), or CheckBox(), "
+                f"or Fixed({control!r}) to keep it the same.",
+                ValueError)
 
 
 def make_widgets(f, kwargs):
@@ -461,23 +485,22 @@ def make_widgets(f, kwargs):
     return widgets
 
 
-def html_interact(f, max_choices=256, **kwargs):
-    uid = uuid()
+def html_interact(f, /, max_choices=256, **kwargs):
+    uid = _new_uid()
     check_parameters(f, kwargs)
 
-    # not control gets more than 32 steps
+    # no control gets more than 32 steps
     for _, x in kwargs.items():
-        while len(x._values()) > 32:
-            x._downsample()
+        while len(x._values()) > 32 and x._downsample():
+            pass
 
-    # total state space < 256
-    if max_choices != None:
-        while True:
-            items = [len(x._values()) for (_, x) in kwargs.items()]
-            if np.prod(items) <= max_choices:
-                break
-            biggest_key = max(kwargs, key=lambda key: len(kwargs[key]._values()))
-            kwargs[biggest_key]._downsample()
+    # total state space < max_choices, as far as the controls can shrink
+    if max_choices is not None:
+        shrinkable = dict(kwargs)
+        while shrinkable and np.prod([len(x._values()) for x in kwargs.values()]) > max_choices:
+            biggest_key = max(shrinkable, key=lambda key: len(shrinkable[key]._values()))
+            if not shrinkable[biggest_key]._downsample():
+                del shrinkable[biggest_key]
 
     htmls = [value._html(param) for (param, value) in kwargs.items()]
     scripts = [value._script() for (_, value) in kwargs.items()]
@@ -510,19 +533,13 @@ def html_interact(f, max_choices=256, **kwargs):
         updater = textwrap.dedent(
             f"""\
             var _img_{uid} = document.getElementById('output_{uid}');
-            var _cache_{uid} = {json.dumps(data, indent=2)};
-            var _preloaded_{uid} = false;
+            var _cache_{uid} = {_script_json(data)};
 
-            function update_{uid}(preload = true) {{
+            function update_{uid}() {{
                 var text = createCSVLine([{", ".join([ f"{control._uid}_value()" for _, control in kwargs.items() if not isinstance(control, Fixed)])}]);
                 _img_{uid}.src = _cache_{uid}[text];
-
-                if (preload && false && !_preloaded_{uid}) {{
-                    _preloaded_{uid} = true;
-                    preloadImages([{",".join([ f'"{x}"' for x in data.values() ])}]);
-                }}
             }} 
-            update_{uid}(preload = false);
+            update_{uid}();
         """
         )
     else:
@@ -539,65 +556,16 @@ def html_interact(f, max_choices=256, **kwargs):
         updater = textwrap.dedent(
             f"""\
             var _output_{uid} = document.getElementById('output_{uid}');
-            var _cache_{uid} = {json.dumps(data, indent=2)};
+            var _cache_{uid} = {_script_json(data)};
 
             function update_{uid}() {{
                 var text = createCSVLine([{", ".join([ f"{control._uid}_value()" for _, control in kwargs.items() if not isinstance(control, Fixed)])}]);
-                console.log(text)
                 _output_{uid}.innerHTML = _cache_{uid}[text];
             }} 
             update_{uid}();
         """
         )
 
-        # if iheight:
-        #     preload = f"""
-        #         <div class="hidden">
-        #             <script type="text/javascript">
-        #                 document.addEventListener('DOMContentLoaded', function() {{
-        #                     async function preloadImages(imageUrls) {{
-        #                         const imageLoadPromises = imageUrls.map(url => {{
-        #                             return new Promise((resolve, reject) => {{
-        #                                 const img = new Image();
-        #                                 img.onload = () => resolve(img);
-        #                                 img.onerror = reject;
-        #                                 img.src = url;
-        #                             }});
-        #                         }});
-
-        #                         Promise.all(imageLoadPromises)
-        #                             .then(() => console.log("All images loaded successfully!"))
-        #                             .catch(error => console.error("Error loading some images:", error));
-        #                     }}
-        #                     preloadImages([{",".join([ f'"{x}"' for x in data.values() ])}]);
-        #                 }});
-        #             </script>
-
-        #         </div>
-        #         """
-
-        #     preload = f"""
-        #         <div class="hidden">
-        #                     async function preloadImages(imageUrls) {{
-        #                         const imageLoadPromises = imageUrls.map(url => {{
-        #                             return new Promise((resolve, reject) => {{
-        #                                 const img = new Image();
-        #                                 img.onload = () => resolve(img);
-        #                                 img.onerror = reject;
-        #                                 img.src = url;
-        #                             }});
-        #                         }});
-
-        #                         Promise.all(imageLoadPromises)
-        #                             .then(() => console.log("All images loaded successfully!"))
-        #                             .catch(error => console.error("Error loading some images:", error));
-        #                     }}
-        #                     preloadImages([{",".join([ f'"{x}"' for x in data.values() ])}]);
-        #         </div>
-        #         """
-
-        # else:
-    preload = ""
 
     display(
         HTML(
@@ -608,21 +576,6 @@ def html_interact(f, max_choices=256, **kwargs):
         <script>
         {full_scripts}
 
-        async function preloadImages(imageUrls) {{
-            const imageLoadPromises = imageUrls.map(url => {{
-                return new Promise((resolve, reject) => {{
-                    const img = new Image();
-                    img.onload = () => resolve(img);
-                    img.onerror = reject;
-                    img.src = url;
-                }});
-            }});
-
-            Promise.all(imageLoadPromises)
-                .then(() => console.log("All images loaded successfully!"))
-                .catch(error => console.error("Error loading some images:", error));
-        }}
-        
         function createCSVLine(values) {{
             return values.map(value => {{
                 let stringValue = ""
@@ -644,7 +597,6 @@ def html_interact(f, max_choices=256, **kwargs):
         {updater}
         {listeners}
         </script>
-        {preload}
     """
             )
         )
@@ -652,7 +604,7 @@ def html_interact(f, max_choices=256, **kwargs):
 
 
 @doc_tag("interact")
-def interact(f, **kwargs):
+def interact(f, /, **kwargs):
     """
     Create an interactive visualization.
 
@@ -671,22 +623,3 @@ def interact(f, **kwargs):
     """
     widgets = make_widgets(f, kwargs)
     ipywidgets.interact(f, **widgets)
-
-    # spinnerTimeout = setTimeout(function() {{
-    #     spinner_{uid}.style.display = 'block';
-    # }}, 250);
-
-    # _img_{uid}.onload = function() {{
-    #     clearTimeout(spinnerTimeout);
-    #     spinner_{uid}.style.display = 'none';
-    # }};
-
-    # _img_{uid}.onerror = function() {{
-    #     clearTimeout(spinnerTimeout);
-    #     spinner_{uid}.style.display = 'none';
-    # }};
-
-
-#                             <div id="spinner_{uid}" class="pl-2 spinner-border text-secondary" style="display: none;" role="status">
-#     <span class="sr-only">Loading...</span>
-# </div>
