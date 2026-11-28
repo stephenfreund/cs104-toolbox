@@ -157,7 +157,8 @@ From the interviews on 27 November 2026.
 16. **The shared error class is `CS104Error`**, defined in `datascience.errors`.
 17. **`from cs104 import *` shows the course's own warnings in the course style and silences every
     other library's.** It keeps setting numpy's legacy print options, so numbers print as they do
-    in the current materials.
+    in the current materials. (27 November 2026: the datascience fork now sets them itself, as
+    upstream does, so `cs104` need not; its old `legacy=True` is not a value numpy 2 accepts.)
 18. **Python 3.12 is the lowest version supported.** Tests run on 3.12 and 3.13.
 19. **The fork keeps the name `datascience`.** `cs104` checks on import that the installed
     `datascience` is the fork and raises a `CS104Error` saying how to fix it if it is Berkeley's.
@@ -198,6 +199,20 @@ From the interviews on 27 November 2026.
    `test_foundation.py`) as the starting tests.
 6. Move packaging to `pyproject.toml`, set a version that marks the fork (for example
    `0.18.1+cs104.1`), and add a `SYNCING.md` listing every deliberate difference from upstream.
+
+Progress, 27 November 2026 (branch `foundation`, not pushed; conda env `cs104-foundation`):
+
+- Steps 1-3 done. The merge took the fork's side in all six `tables.py` hunks (each was an upstream
+  fix to code the fork removed), upstream's `maps.py` resource code and `tests/Maps.ipynb`.
+- Upstream's suite on the merge: 82 of 394 failed, against 5 on untouched upstream. None came
+  from the merge. Fixed, each in its own commit: the fork's helper `split(keys_lists, kwargs)`
+  had replaced the public `Table.split(k)` (renamed `_split_kwargs`); the fork had dropped
+  upstream's `np.set_printoptions(legacy='1.13')` (restored); and upstream's own 5 failures on
+  matplotlib 3.11, folium 1.0, and pandas 3 (matplotlib now `>=3.9`). Deleted: the tests of plotly
+  methods and `hist_of_counts`, the scratch `test-2.ipynb`, and the `plotly` dependency.
+- Now: 314 tests pass, with plotly not installed.
+- For `SYNCING.md` (step 6): the six resolved hunks, `SCALE` in `maps.py`, `_split_kwargs`,
+  `tick_labels`, the `test_maps` and `to_df` doctest changes, and plotly's removal.
 
 Done when: upstream's remaining tests pass, the new tests pass, and thinkai's test suite passes
 with its dependency pointed at the new fork.
