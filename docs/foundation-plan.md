@@ -257,7 +257,16 @@ From the interviews on 27 November 2026.
 46. **Step 4**: the old test notebooks run in CI with nbmake; `inference.py` gets tests (and no
     changes); one CS104 lecture notebook per unit is chosen for the done-when check.
 
-Decisions 22-26 were made on 28 November 2026, and 27-46 later that day.
+47. **thinkai keeps thin names of its own** for `check`, `interact`, `Slider`, `Choice`,
+    `CheckBox`, and `Fixed`: small subclasses or calls of `cs104`'s, with thinkai's docstrings and
+    module, so students still never see `cs104` (thinkai's rule) and no logic is duplicated.
+48. **thinkai pins the forks by tag** (`v1.0.1`) **and the toolbox by its `main` branch** until
+    the toolbox is tagged, in Phase 5.
+49. **thinkai uses the fork's approved wording** for the Table mistakes (decisions 14, 25, 33),
+    raised as `ThinkAIError` through `set_mistakes('raise', error=ThinkAIError)`; thinkai's tests
+    change only where that wording did.
+
+Decisions 22-26 were made on 28 November 2026, and 27-49 later that day.
 
 ## Still to settle
 
