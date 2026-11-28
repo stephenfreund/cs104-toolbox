@@ -316,8 +316,12 @@ From the interviews on 27 November 2026.
     `v1.0.3`, toolbox `v1.0.1`), at Stephen's word after comparing the charts: the dark outlines and
     hatching that `distinguish` brought from thinkai made overlapping histograms in CS104 muddy.
     Line styles and marker shapes are unchanged. thinkai's charts change the same way.
+65. **Distinguishing series is off for now** (datascience `v1.0.4`, toolbox `v1.0.2`), at
+    Stephen's word: charts in both courses tell series apart by color alone, as CS104's always have.
+    `datascience.tables.distinguish_series(True)` turns line styles, tinted hatching, and markers
+    back on.
 
-Decisions 22-26 were made on 28 November 2026, and 27-64 later that day.
+Decisions 22-26 were made on 28 November 2026, and 27-65 later that day.
 
 ## Still to settle
 
