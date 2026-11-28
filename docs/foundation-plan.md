@@ -312,8 +312,12 @@ From the interviews on 27 November 2026.
     with only what the newer theme needs changed (it has no jQuery or Bootstrap 4). This replaces
     decisions 58-61; jupyter-book 1.0 takes ipywidgets 8, so decision 54's second environment
     stays gone.
+64. **Hatching is a light tint of each bar's own color, with white outlines** (datascience
+    `v1.0.3`, toolbox `v1.0.1`), at Stephen's word after comparing the charts: the dark outlines and
+    hatching that `distinguish` brought from thinkai made overlapping histograms in CS104 muddy.
+    Line styles and marker shapes are unchanged. thinkai's charts change the same way.
 
-Decisions 22-26 were made on 28 November 2026, and 27-63 later that day.
+Decisions 22-26 were made on 28 November 2026, and 27-64 later that day.
 
 ## Still to settle
 
