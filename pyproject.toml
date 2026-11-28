@@ -12,7 +12,7 @@ license-files = ["LICENSE"]
 authors = [{ name = "Stephen Freund" }, { name = "Katie Keith" }]
 requires-python = ">=3.12"
 dependencies = [
-    "datascience @ git+https://github.com/stephenfreund/cs104-datascience@v1.0.1",
+    "datascience @ git+https://github.com/stephenfreund/cs104-datascience@v1.0.2",
     "ansi2html",
     "ipylab",
     "ipython>=9.19",
