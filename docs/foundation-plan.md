@@ -391,6 +391,22 @@ Findings and choices, 28 November 2026 (branch `foundation` from upstream `maste
 Done when: the test suite passes on Python 3.12 and 3.13 and a CS104 lecture notebook from each unit
 runs unchanged apart from regenerated tests.
 
+Progress, 28 November 2026 (branch `foundation` = `main`, pushed):
+
+- **Step 1 done**: the old history merged (118 commits), `pyproject.toml` (1.0.0.dev0), a `src`
+  layout, pytest, CI on 3.12 and 3.13.
+- **Step 2 done**: `cs104.checks`, `cs104.errors` (translations with hooks for thinkai), and
+  `cs104._error_box` from thinkai, with the approved wording (decision 33) and thinkai's tests;
+  `interact` works as thinkai's (decision 38); the plot style was already the fork's, and
+  `distinguish` moved into the fork (decision 42).
+- **Step 3 half done**: `check.py` and `exceptions.py` deleted. Still to decide: the new form of
+  otter test files, and CS104's `nbfreeze` (see "Still to settle").
+- **Step 5 done**: decisions 17, 19, 39-41.
+- **Decision 34's fixes done**: interaction, animation, maps, export (live JupyterLab check still to
+  do), context; `docs.py` no longer wraps (decision 35).
+- Tests: 136 in `tests/`, and the 11 old test notebooks pass with nbmake (not yet in CI). thinkai's
+  suite, unchanged, passes against this `cs104`.
+
 ### Phase 4: thinkai on the foundation (one week)
 
 1. Point `pyproject.toml` at the three new repositories.
