@@ -163,7 +163,7 @@ From the interviews on 27 November 2026.
 18. **Python 3.12 is the lowest version supported.** Tests run on 3.12 and 3.13.
 19. **The fork keeps the name `datascience`.** `cs104` checks on import that the installed
     `datascience` is the fork and raises a `LibraryError` saying how to fix it if it is Berkeley's.
-    The fork therefore needs a marker to check (for example `datascience.__cs104__`).
+    The fork's marker is `datascience.__fork__ = 'cs104'` (chosen 28 November 2026).
 20. **No one else signs off.** Stephen decides; other instructors are told when the stack is ready.
 21. **The `cs104williams` repositories are frozen except for bug fixes needed in Spring 2027.**
     Each fix is listed in `SYNCING.md` of the matching new repository and carried over before
