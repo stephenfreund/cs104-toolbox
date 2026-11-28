@@ -200,6 +200,13 @@ def _compare(op, left, right):
     return OPERATORS[op](left, right)
 
 
+def _holds(answer):
+    """Whether one link of a chain such as 0 <= x <= 1 holds: for an array, at every item."""
+    if isinstance(answer, np.ndarray):
+        return bool(answer.all())
+    return bool(answer)
+
+
 def _true_or_false(value, text, node=None, wanted=True):
     """Whether a statement's value is True, insisting that it is True, False, or an array of them."""
     if isinstance(value, (bool, np.bool_)):
@@ -244,7 +251,12 @@ def _still_blank(node, namespace):
     for name in _names(node):
         if namespace.get(name) is ...:
             return f"{name} is still ... : replace the ... in your answer"
-    if any(isinstance(n, ast.Constant) and n.value is ... for n in ast.walk(node)):
+    # x != ... is how a test asks that x was filled in: that ... is the comparison, not a blank.
+    compared = {id(side) for n in ast.walk(node) if isinstance(n, ast.Compare)
+                for op, side in zip(n.ops, n.comparators) if isinstance(op, (ast.NotEq, ast.IsNot))}
+    compared |= {id(n.left) for n in ast.walk(node) if isinstance(n, ast.Compare)
+                 and isinstance(n.ops[0], (ast.NotEq, ast.IsNot))}
+    if any(isinstance(n, ast.Constant) and n.value is ... and id(n) not in compared for n in ast.walk(node)):
         return "it still has ... : replace the ... in your answer"
     return None
 
@@ -364,7 +376,7 @@ class _Judge:
         if len(ops) > 1:
             for position, op in enumerate(ops):
                 left, right = values[position: position + 2]
-                if not bool(_compare(op, left, right)):
+                if not _holds(_compare(op, left, right)):
                     return self.two_sides(False, False, op, sides[position: position + 2], (left, right))
             return True, []
         try:
@@ -416,7 +428,8 @@ class _Judge:
 
     def between(self, node, sides, values, ops):
         """0 <= x <= 1, and 0 < x < 1, in either direction."""
-        if bool(_compare(ops[0], *values[:2])) and bool(_compare(ops[1], *values[1:])):
+        low_answer, high_answer = _compare(ops[0], *values[:2]), _compare(ops[1], *values[1:])
+        if _holds(low_answer) and _holds(high_answer):
             return True, []
         low_op, high_op = TURNED[ops[0]], ops[1]  # both about the one in the middle
         (low, value, high), middle = values, sides[1]
@@ -426,7 +439,15 @@ class _Judge:
             should = ("it should be between", "", f"{_show(low)} and {_show(high)}")
         else:
             should = ("it should be", "", f"{WORDS[low_op]} {_show(low)} and {WORDS[high_op]} {_show(high)}")
-        lines = [(_text(middle, self.source), "is", _show(value)), should] + self.names_in(middle, shown=middle)
+        text = _text(middle, self.source)
+        fits = np.logical_and(low_answer, high_answer)
+        if isinstance(value, np.ndarray) and value.ndim == 1 and isinstance(fits, np.ndarray) and fits.shape == value.shape:
+            # An array: which of its values are outside, as for a == b with arrays.
+            wrong = np.flatnonzero(~fits)
+            what = "value doesn't fit" if len(fits) == 1 else "values don't fit"
+            lines = [f"{len(wrong)} of {len(fits)} {what}; the first is item {wrong[0]}: {_show(value[wrong[0]])}", should]
+            return False, lines + self.names_in(middle, shown=middle)
+        lines = [(text, "is", _show(value)), should] + self.names_in(middle, shown=middle)
         numbers = all(_is_number(v) for v in (low, value, high))
         if numbers and 1 < value <= 100 and 0 <= low < high <= 1 and (low > 0 or high == 1):
             if low <= value / 100 <= high:

@@ -371,3 +371,31 @@ def test_a_course_packages_copy_can_rewrite_too():
 
     copy = copy_of_check("course", "doc")
     assert copy.rewrite("check(a == 1)\n") == "check.statements('a == 1')\n"
+
+
+def test_a_chain_holds_for_an_array_when_every_value_fits(cells):
+    """-200 <= gains <= 200 with an array, as the CS104 labs write it: each link holds at every item."""
+    cells.run("gains = make_array(1, 50, 199)")
+    assert "✅" in cells.run("check(-200 <= gains <= 200)")
+    assert "✅" in cells.run("check(0 <= gains <= 200 <= 300)")
+    out = cells.run("check(0 <= gains <= 5)")
+    assert "2 of 3 values don't fit; the first is item 1: 50" in out
+    assert "it should be between" in out and "0 and 5" in out
+    assert "ambiguous" not in out
+
+
+def test_a_rewritten_approx_on_an_array_grades_as_before(cells):
+    """The old x == approx(54, plus_or_minus=10) took arrays; its rewrite does too."""
+    cells.run("votes = make_array(50, 60)")
+    assert "✅" in cells.run("check(44 <= votes <= 64)")
+    assert "1 of 2 values don't fit" in cells.run("check(44 <= votes <= 55)")
+
+
+def test_x_not_equal_to_blank_asks_that_x_was_filled_in(cells):
+    """check(species != ...), as the CS104 labs write it: passes once species is filled in."""
+    cells.run("species = Table().with_columns('a', make_array(1))")
+    assert "✅" in cells.run("check(species != ...)")
+    assert "✅" in cells.run("check(species is not ...)")
+    cells.run("species = ...")
+    assert "species is still ... : replace the ... in your answer" in cells.run("check(species != ...)")
+    assert "it still has ... : replace the ... in your answer" in cells.run("check(... == 3)")
