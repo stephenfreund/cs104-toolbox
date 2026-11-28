@@ -205,7 +205,12 @@ From the interviews on 27 November 2026.
 32. **Each fork's `foundation` is merged into its `master`**, which becomes the fork's line;
     upstream merges go into a branch first.
 
-Decisions 22-26 were made on 28 November 2026, and 27-32 later that day.
+33. **The messages moving into `cs104` are approved** as listed in `docs/phase3-messages.md`:
+    examples say `check(x > 0.5)`, the percentage note says "it should be a proportion, between 0
+    and 1", the error box is headed by the error's own class name, and test runs set
+    `CS104_STRICT_CHECKS`. A passing `check` prints its ✅ line in both courses.
+
+Decisions 22-26 were made on 28 November 2026, and 27-33 later that day.
 
 ## Still to settle
 

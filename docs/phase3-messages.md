@@ -4,6 +4,9 @@
 wording today) and after (proposed for `cs104`, true in both courses). Nothing moves until this
 is approved. Changes are marked **Changed**; everything else moves word for word.
 
+**Approved by Stephen on 28 November 2026**, as written here, including every **Changed** item.
+A passing `check` prints its ✅ line, as thinkai's does (CS104's printed nothing).
+
 ## 1. `check`
 
 ### What a student sees (thinkai's `check` in a notebook, today)
