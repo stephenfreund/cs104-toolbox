@@ -274,7 +274,8 @@ From the interviews on 27 November 2026.
     scipy 1.18.1, IPython 9.19); thinkai's floors for the packages it shares match them.
 51. **Phase 5 works on a branch `foundation` of the course repository**, in a separate worktree
     (`/Users/freund/other/cs104-foundation`), so the Spring checkout is untouched. Its home is the
-    private `stephenfreund/cs104`.
+    private `stephenfreund/cs104` (created 28 November 2026), as its `main` branch; the course
+    repository `cs104williams/cs104` is not touched.
 52. **Real submissions are stood in for by synthetic ones** made from each solution notebook: the
     blank notebook, one part wrong at a time, answers that raise errors, and answers just inside and
     just outside each rewritten tolerance. Each is graded on both stacks (the old one in the
