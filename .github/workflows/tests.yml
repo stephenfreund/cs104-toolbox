@@ -20,3 +20,22 @@ jobs:
         env:
           MPLBACKEND: Agg
         run: python -m pytest
+
+  notebooks:
+    # The old test notebooks, run as they are (decision 46).
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.12', '3.13']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install
+        run: python -m pip install -e ".[test]"
+      - name: Run the notebooks
+        env:
+          MPLBACKEND: Agg
+        run: python -m pytest --nbmake --nbmake-timeout=600 tests/*.ipynb

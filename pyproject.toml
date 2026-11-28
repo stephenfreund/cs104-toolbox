@@ -24,7 +24,7 @@ dependencies = [
 [project.optional-dependencies]
 # cs104.export submits through Otter, which a course's environment installs anyway.
 otter = ["otter-grader[grading,plugins] @ git+https://github.com/stephenfreund/cs104-otter-grader@v1.0.0"]
-test = ["nbmake>=1.5", "pytest>=8"]
+test = ["ipykernel", "nbmake>=1.5", "pytest>=8"]
 
 [project.urls]
 Homepage = "https://github.com/stephenfreund/cs104-toolbox"
