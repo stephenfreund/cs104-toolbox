@@ -445,6 +445,28 @@ Progress, 28 November 2026 (branch `foundation` = `main`, pushed):
 4. Every thinkai test, the solved notebooks, lectures, and textbook build must pass with no change
    in output. Update `CLAUDE.md` and the design artifact where the layout notes change.
 
+Progress, 28 November 2026 (thinkai branch `foundation`, not pushed):
+
+- **Done, steps 1–4.** `pyproject.toml` pins `cs104-datascience@v1.0.1` and `cs104-toolbox@main`
+  and requires Python 3.12 (decision 48). `ThinkAIError` is a `LibraryError`, and
+  `install_handler` calls `set_mistakes('raise', error=ThinkAIError)` and adds thinkai's
+  signatures and explanations to cs104's translations. `check` is `copy_of_check` under thinkai's
+  name. `interact` and its controls are thin subclasses of `cs104.interaction` (decision 47).
+  `_table.py` lets the fork raise its Table mistakes in the fork's wording (decision 49), and
+  `distinguish` is the fork's. Removed from thinkai: `_error_box.py` and its tests, `test_check.py`,
+  `_Count`, `_takes`, `HATCHES`, and `LINESTYLES`.
+- **The red box has no documentation link in thinkai.** Students never see cs104, so cs104 gained
+  `docs.show_links(False)` (`3be4e06`), and thinkai turns the links off.
+- **Checks.** 736 of thinkai's tests pass. The one failure, `test_pages_can_be_finished`, needs
+  node's `playwright`, which this machine lacks; it fails the same way before the change. The 26
+  solved notebooks and 34 lectures pass under nbmake. The textbook rebuilds all 58 sections; their
+  text outputs match the committed ones, except for torch's dated warning line, one `seed=None`
+  sample meant to differ, and 7th-digit float noise in 9.4. The committed textbook is left as it
+  was.
+- **Updated:** thinkai's `CLAUDE.md`, and the design doc's notes on dependencies, `_errors.py`,
+  `cs104`'s role, `check`, and Table mistakes.
+- **To do:** push thinkai's `foundation` branch, when you say so.
+
 ### Phase 5: CS104 materials (Spring and Summer 2027)
 
 1. Regenerate every lab, prelab, and project's tests with the new otter and `check`.
