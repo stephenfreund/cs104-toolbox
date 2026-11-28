@@ -411,8 +411,22 @@ Progress, 28 November 2026 (branch `foundation` = `main`, pushed):
 - **Step 5 done**: decisions 17, 19, 39-41.
 - **Decision 34's fixes done**: interaction, animation, maps, export (live JupyterLab check still to
   do), context; `docs.py` no longer wraps (decision 35).
-- Tests: 136 in `tests/`, and the 11 old test notebooks pass with nbmake (not yet in CI). thinkai's
-  suite, unchanged, passes against this `cs104`.
+- Tests: 157 in `tests/`, and the 11 old test notebooks run in CI with nbmake. thinkai's suite,
+  unchanged, passes against this `cs104`.
+- **Step 3 done**: otter shows a `check` test by `check`'s report (decisions 43, 44, otter 1.0.1),
+  and `cs104.freeze` replaces `nbfreeze` (decision 45).
+- **Step 4 done**: `inference.py` tests; the notebooks in CI; the lectures for the done-when check
+  are `07-charts`, `10-groups`, `16-sampling`, `22-permutation-tests`, `25-confidence-intervals`,
+  and `28-linear-regression`, which all run unchanged on the new stack (`31-kmeans` was left out
+  at Stephen's word).
+- **Lab 0 rehearsal** (`cs104.freeze`, `otter assign`, `otter run`): the same scores as today's
+  stack, 4.375 solved and 1.25 blank. It found, and the fixes are in: otter writes test code as
+  `ast.unparse` spells it, so `cs104.freeze` writes it that way too, or a passing `check(x==2)`
+  failed when graded; doctest's `<BLANKLINE>` in trimmed reports. For Phase 5: Lab 0's demo test
+  `check((numbers.item(0) == 1)` is invalid Python, which only `check_str` had hidden. Open: in
+  grading, a test such as `check(len(numbers) == 3)` with `numbers` still `...` shows Python's
+  TypeError, since a doctest evaluates the statement before `check` sees it (in the notebook,
+  `check` says to replace the `...`).
 
 ### Phase 4: thinkai on the foundation (one week)
 
