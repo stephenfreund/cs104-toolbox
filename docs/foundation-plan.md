@@ -296,6 +296,19 @@ Findings and choices, 28 November 2026 (branch `foundation` from upstream `maste
 - **Version 1.0.0**, the fork's own numbering, as for datascience.
 - No Docker or R on Stephen's laptop: upstream's tests marked `docker` and those needing R are
   left to CI.
+- **Steps 1-4 done, step 5 done locally (28 November 2026).** Twelve commits on `foundation`, each
+  feature with its tests; `SYNCING.md` lists them. Also fixed: upstream's points pairing when
+  hidden cases are left out; the HTML of the results is escaped. Python 3.12 and 3.13 only, CI on
+  `foundation`, and `release.yml` removed. Upstream's suite without Docker: 169 pass; the 14
+  failures need R or are pandas 3 naming its class (CI pins pandas 2.3.3).
+- **Lab 0 end to end** (`nbfreeze`, executed, `otter assign --no-pdfs`, `otter run` locally, and the
+  student notebook's checks), against today's stack (env `cs104`): the same student and autograder
+  notebooks, the same scores for the solved and the unanswered notebook, and the same text, apart
+  from Python 3.12's wording of one SyntaxError that a Lab 0 test records as its expected output.
+  Not done here: the PDFs (need Chromium), the Docker image, and Gradescope.
+- **For Phase 5**: CS104's `nbfreeze` turns each `check(...)` into `check_str(...)` with messages
+  from `# FAILURE:` lines, so decision 8 means changing `nbfreeze`; the course config's
+  `python_version: 3.9` must become 3.12; its requirements must name the three new repositories.
 
 ### Phase 3: cs104-toolbox (two to three weeks)
 
