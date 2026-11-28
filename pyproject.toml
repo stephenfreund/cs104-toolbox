@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cs104"
+dynamic = ["version"]
+description = "Course tools for CSCI 104 at Williams College, on top of its forks of datascience and Otter-Grader."
+readme = "README.md"
+license = "BSD-3-Clause"
+license-files = ["LICENSE"]
+authors = [{ name = "Stephen Freund" }, { name = "Katie Keith" }]
+requires-python = ">=3.12"
+dependencies = [
+    "datascience @ git+https://github.com/stephenfreund/cs104-datascience@v1.0.0",
+    "ansi2html",
+    "ipylab",
+    "ipython>=9.19",
+    "ipywidgets>=8",
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.5",
+]
+
+[project.optional-dependencies]
+# cs104.export submits through Otter, which a course's environment installs anyway.
+otter = ["otter-grader[grading,plugins] @ git+https://github.com/stephenfreund/cs104-otter-grader@v1.0.0"]
+test = ["nbmake>=1.5", "pytest>=8"]
+
+[project.urls]
+Homepage = "https://github.com/stephenfreund/cs104-toolbox"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.dynamic]
+version = { attr = "cs104.version.__version__" }
+
+[tool.setuptools.package-data]
+cs104 = ["data/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

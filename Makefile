@@ -10,7 +10,7 @@ init: .git/hooks/pre-commit
 
 help:
 	@echo "Please use 'make <target>' where <target> is one of:"
-	@echo "  install     to install the datascience package locally"
+	@echo "  install     to install the cs104 package locally"
 	@echo "  test        to run the tests"
 	@echo "  docs        to build the docs"
 	@echo "  clean_docs  to remove the doc files"
@@ -18,10 +18,10 @@ help:
 	@echo "  deploy_docs to deploy the docs to Github Pages"
 
 install:
-	python3 setup.py develop
+	python3 -m pip install -e ".[test]"
 
 test:
-	python3 tests.py
+	python3 -m pytest
 
 docs:
 	cd $(DOCS_DIR) ; make html
