@@ -38,7 +38,7 @@ def master(tmp_path):
             raw("# BS"),
             code("x = 2 # SOLUTION"),
             raw("# ES;BT"),
-            code("check(x == 2)"),
+            code("check(x==2)"),
             code("# HIDDEN\n# FAILURE: x should be 2\ncheck(x > 1)"),
             code("# SUBMIT_ONLY\n# SUCCESS: well done\ncheck(x < 3)"),
             raw("# ET;EQ"),
@@ -67,7 +67,7 @@ def test_test_cells_keep_check_and_give_messages_only_where_written(master):
     tests = ["".join(c["source"]) for c in frozen_cells(master) if "check(" in "".join(c["source"])]
     plain, hidden, submit_only = tests
     assert plain == ('""" # BEGIN TEST CONFIG\nhidden:          False\nsubmit_only:     False\n'
-                     '""" # END TEST CONFIG\ncheck(x == 2)\n')
+                     '""" # END TEST CONFIG\ncheck(x == 2)\n')  # written check(x==2)
     assert "hidden:          True" in hidden and 'failure_message: "x should be 2"' in hidden
     assert "success_message" not in hidden and hidden.endswith("check(x > 1)\n")
     assert "submit_only:     True" in submit_only and 'success_message: "well done"' in submit_only
@@ -97,5 +97,6 @@ def test_otter_assign_reads_what_it_writes(master, tmp_path):
         return env["test"]["suites"][0]["cases"]
 
     student, autograder = cases("student"), cases("autograder")
+    # Written check(x==2) in the master, the test and its output agree on otter's spelling.
     assert [c["code"] for c in student] == [">>> check(x == 2)\n  ✅ x == 2\n"]
     assert len(autograder) == 3 and autograder[1]["hidden"] and autograder[1]["failure_message"] == "x should be 2"

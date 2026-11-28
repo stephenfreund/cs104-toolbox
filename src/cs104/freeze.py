@@ -13,6 +13,7 @@ Usage: python -m cs104.freeze config.yaml master.ipynb output.ipynb
 """
 
 import argparse
+import ast
 import json
 from textwrap import *
 
@@ -144,6 +145,20 @@ def countHidden(nb):
                 hidden += 1
 
 
+def _as_otter_writes_it(lines):
+    """
+    A test's code as otter assign will write it into the test file (Python's own spelling, from
+    ast.unparse), so that what check prints when the master runs, such as "✅ x == 2", is what it
+    prints when the test is graded. Code that isn't valid Python is left for otter to report.
+    """
+    code = "".join(lines)
+    try:
+        spelled = ast.unparse(ast.parse(code))
+    except SyntaxError:
+        return lines
+    return [line + "\n" for line in spelled.split("\n")]
+
+
 def configTests(nb):
     inTests = False
     for cell in nb["cells"]:
@@ -173,6 +188,7 @@ def configTests(nb):
                     else:
                         new_source += [line]
                 assert len(new_source) > 0, "Empty test cell"
+                new_source = _as_otter_writes_it(new_source)
 
                 # Messages only where the master gives one; otherwise otter shows check's own.
                 messages = "".join(
