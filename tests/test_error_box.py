@@ -170,3 +170,36 @@ def test_a_course_package_can_turn_the_links_off(box):
         assert "More about" not in text
     finally:
         docs.show_links(True)
+
+
+def test_a_private_course_error_is_named_by_its_public_class(box):
+    from datascience.errors import LibraryError
+
+    import builtins
+
+    class CourseError(LibraryError):
+        pass
+
+    class _Private(CourseError, AttributeError):
+        pass
+
+    builtins._Private = _Private
+    try:
+        text, _ = box("raise _Private('No such thing.')")
+    finally:
+        del builtins._Private
+    assert text.startswith("CourseError: No such thing.")
+
+
+def test_hidden_packages_are_left_out_of_full_details(box):
+    from cs104 import _error_box
+
+    _, html = box("from datascience import Table\nTable().with_columns('a', [1]).column('b')")
+    assert "datascience/tables.py" in html
+    _error_box.hide_frames("datascience")
+    try:
+        text, html = box("from datascience import Table\nTable().with_columns('a', [1]).column('b')")
+    finally:
+        _error_box._hidden.clear()
+    assert "datascience/tables.py" not in html and "Traceback" in html
+    assert "There's no column called 'b'" in text

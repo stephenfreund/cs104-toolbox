@@ -50,6 +50,16 @@ def _clearer(etype, evalue):
     return etype, evalue
 
 
+def _name(etype):
+    """A course's error is named by its first public class: a private subclass such as thinkai's
+    _NoSuchMethod is shown as ThinkAIError."""
+    if issubclass(etype, LibraryError):
+        for cls in etype.__mro__:
+            if not cls.__name__.startswith("_"):
+                return cls.__name__
+    return etype.__name__
+
+
 # Where it went wrong
 
 
@@ -161,8 +171,36 @@ def _code_text(panel):
     return "\n".join(rows)
 
 
+_hidden = set()  # packages whose steps Full Details leaves out
+
+
+def hide_frames(*packages):
+    """Leave the steps inside these packages out of Full Details. A course package whose students
+    never see the libraries under it, such as thinkai, hides them; CS104 hides nothing."""
+    _hidden.update(packages)
+
+
+def _shown(tb):
+    """The traceback without the steps inside hidden packages; the first step always stays."""
+    if not _hidden or tb is None:
+        return tb
+    steps = []
+    while tb is not None:
+        package = (tb.tb_frame.f_globals.get("__name__") or "").split(".")[0]
+        if not steps or package not in _hidden:
+            steps.append(tb)
+        tb = tb.tb_next
+    import types
+
+    shown = None
+    for step in reversed(steps):
+        shown = types.TracebackType(shown, step.tb_frame, step.tb_lasti, step.tb_lineno)
+    return shown
+
+
 def _full_details(shell, etype, evalue, tb):
     """Python's own report, with every step it took, as HTML that keeps its colors."""
+    tb = _shown(tb)
     if isinstance(evalue, SyntaxError) and not _steps(tb):
         lines = shell.SyntaxTB.structured_traceback(etype, evalue, [])
     else:
@@ -207,7 +245,7 @@ def show_error(shell, etype, evalue, tb):
         link = None  # the message matters more than the link
 
     # A course's error is headed by its own name: LibraryError, or a course's subclass of it.
-    label = kind or ("" if issubclass(etype, KeyboardInterrupt) else etype.__name__)
+    label = kind or ("" if issubclass(etype, KeyboardInterrupt) else _name(etype))
     heading = ": ".join(part for part in (label, message) if part)
     more = [f"More about {link[0]}: {link[1]}"] if link else []
     text = "\n\n".join([heading] + ([f"(Python's own message: {original})"] if original else []) + more + code_text)
