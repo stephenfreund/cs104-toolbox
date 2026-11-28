@@ -154,14 +154,15 @@ From the interviews on 27 November 2026.
     `cs104` can no longer silence every warning on import: it must let these through, shown in the
     course's own style.
 
-16. **The shared error class is `CS104Error`**, defined in `datascience.errors`.
+16. **The shared error class is `LibraryError`**, defined in `datascience.errors`. (Renamed from
+    `CS104Error` on 28 November 2026.)
 17. **`from cs104 import *` shows the course's own warnings in the course style and silences every
     other library's.** It keeps setting numpy's legacy print options, so numbers print as they do
     in the current materials. (27 November 2026: the datascience fork now sets them itself, as
     upstream does, so `cs104` need not; its old `legacy=True` is not a value numpy 2 accepts.)
 18. **Python 3.12 is the lowest version supported.** Tests run on 3.12 and 3.13.
 19. **The fork keeps the name `datascience`.** `cs104` checks on import that the installed
-    `datascience` is the fork and raises a `CS104Error` saying how to fix it if it is Berkeley's.
+    `datascience` is the fork and raises a `LibraryError` saying how to fix it if it is Berkeley's.
     The fork therefore needs a marker to check (for example `datascience.__cs104__`).
 20. **No one else signs off.** Stephen decides; other instructors are told when the stack is ready.
 21. **The `cs104williams` repositories are frozen except for bug fixes needed in Spring 2027.**
