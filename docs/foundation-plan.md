@@ -34,7 +34,7 @@ Measured on the four checkouts on 27 November 2026, against fresh clones of both
 What the fork did to `tables.py`:
 
 - **Added**: the `Plot` and `Figure` classes (axes as context managers, getters and setters for
-  title, labels, limits, scales, ticks, `_repr_html_`), `set_global_theme` (Williams colors),
+  title, labels, limits, scales, ticks, `_repr_html_`), `set_global_theme` (seaborn's `tab10` palette, kept: decided 27 November 2026),
   `dot`, `line`, `interval`, `y_interval`, `square`, `take_clean`, `take_messy`, `replace`, `unit=`
   on `hist`, and `fit_line` on log scales.
 - **Removed**: every plotly method (`ibar`, `ibarh`, `igroup_bar`, `igroup_barh`, `ihist`, `iplot`,
