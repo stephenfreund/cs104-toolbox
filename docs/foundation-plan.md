@@ -541,6 +541,28 @@ Phase 4 (`d02c024`):
    comparing scores with the originals.
 4. Update the course's conda environment file to the three new URLs.
 
+Progress, 28 November 2026 (course branch `foundation`, `main` of `stephenfreund/cs104`):
+
+- **Step 1.** `tools/migrate_checks.py` rewrote all 115 uses of `approx` and `between` (decision 27,
+  as corrected). The Makefile and `util/verify-solutions.py` freeze with `cs104.freeze`, and
+  `util/nbfreezer` is gone. Lab 0's two broken tests are fixed; lab01 imports numpy (the old cs104
+  exported `np` by accident).
+- **Step 2.** Every solution notebook grades in full on both stacks (17 of 17, old stack in the
+  `cs104-hub` env built from the course lockfile). The lectures run, apart from
+  `11-student-survey` (no setup cell, as before), `31-kmeans` (left out), and `31-wrap-up` (its
+  `!pip install` cells replace the environment's packages, so it is kept out of automated runs).
+- **Step 3** (synthetic submissions, decision 52, `util/compare-stacks.py`): 481 submissions; 474
+  score the same on both stacks. Of the other 7, five are chance in simulation questions (lab06,
+  lab07, lab08: the old stack disagrees with itself when regraded), and two (pre07, pre09) are an
+  old-otter quirk the new one fixes: otter 4 ran a notebook twice, dropping cells that raised, so a
+  question could be graded against a later cell's value of the same name.
+- **Found and fixed in cs104's `check`:** a chain over an array (`-200 <= gains <= 200`) raised;
+  `check(x != ...)`, the labs' test that an answer was filled in, always failed.
+- **Step 4.** `sitedata/config.yaml`, `requirements.in` (one environment, decision 57), the
+  new-semester checklist, and the wrap-up lecture name the new repositories; every assignment's
+  `python_version` is 3.12. The toolbox is still `@main` until `v1.0.0` (decision 53).
+- **To do:** the Jupyter Book 2 site (decisions 57-61), then the toolbox tag.
+
 ### Keeping current afterwards
 
 Once a year, in early summer: merge upstream into each fork, run the tests, and re-read
