@@ -62,3 +62,9 @@ def test_figure_settings_with_fig():
         "animate uses figsize and other Figure settings only when it makes the figure, "
         "so leave them out when you pass fig=.")
     plt.close("all")
+
+
+def test_gen_can_be_a_generator_function(shown):
+    """As the docstring says and the CS104 lectures write it: animate(f, gen), not gen()."""
+    animate(draw, frames, default_mode="reflect")
+    assert len(shown) == 1 and "<script" in shown[0]

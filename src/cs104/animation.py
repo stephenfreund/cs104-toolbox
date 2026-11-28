@@ -116,8 +116,11 @@ def animate(
     # Each frame seeds numpy's random numbers, so that frames are the same every time; the
     # student's own random state is put back afterward.
     state = np.random.get_state()
+    # gen is a generator function, as the docstring says and the lectures write it; a generator
+    # or list of frames works too.
+    values = gen() if callable(gen) else gen
     try:
-        anim = FuncAnimation(fig.fig, func=one_frame, frames=enumerate(gen, start=1),
+        anim = FuncAnimation(fig.fig, func=one_frame, frames=enumerate(values, start=1),
                              interval=interval, cache_frame_data=False)
 
         if show_params:
