@@ -6,6 +6,7 @@ import numbers
 
 import numpy as np
 from datascience import Figure
+from datascience import errors as _errors
 from IPython.display import HTML, display
 from matplotlib import pyplot as plots
 from matplotlib.animation import FuncAnimation
@@ -24,7 +25,7 @@ def animate(
     successive frames.  Optional arguments:
 
     * interval: the time step, in ms.
-    * default_mode: the mode for the player.  Options are "Once", "Repeat, "Rewind".
+    * default_mode: the mode for the player: "once", "loop", or "reflect".
     * fig: pass in a matplot lib Figure if you do not want the function to create
         a new figure for the animation.
     * show_params: Show the parameters to f in a box to the side of the figure.
@@ -32,6 +33,10 @@ def animate(
         Requires fig to be None.
     """
 
+    if fig is not None and kwargs:
+        raise _errors._error(
+            "animate uses figsize and other Figure settings only when it makes the figure, "
+            "so leave them out when you pass fig=.", TypeError)
     kwargs = kwargs.copy()
     kwargs.setdefault("figsize", (8, 5))
 
@@ -39,13 +44,19 @@ def animate(
         fig = Figure(**kwargs)
 
     parameter_names = inspect.signature(f).parameters.keys()
-
-    def one_frame(args):
+    name = f.__name__ if hasattr(f, "__name__") else f.func.__name__
+    def one_frame(numbered):
+        number, args = numbered  # frames are counted from 1
         for ax in fig.axes():
             ax.clear()
 
         with fig:
 
+            missing = [k for k in parameter_names if k not in args]
+            if missing:
+                raise _errors._error(
+                    f"{name} needs a value for {missing[0]} in every frame, but frame {number} has none.",
+                    LookupError)
             parameters = {k: args[k] for k in parameter_names}
 
             np.random.seed(0)  # make sort-of deterministic...
@@ -65,10 +76,7 @@ def animate(
                 at.patch.set_facecolor("yellow")
 
             if show_params:
-                if hasattr(f, "__name__"):
-                    name = f.__name__
-                else:
-                    name = f.func.__name__
+                if not hasattr(f, "__name__"):
                     parameters["..."] = "..."
 
                 def r(v):
@@ -76,15 +84,8 @@ def animate(
                         s = str(round(v, 4))
                     elif isinstance(v, (str, bool)):
                         s = repr(v)
-                    elif issubclass(type(v), object):
-                        s = "..."
-                    elif callable(v):
-                        if hasattr(v, "__name__"):
-                            s = v.__name__
-                        else:
-                            s = repr(v)
                     else:
-                        s = repr(v)
+                        s = "..."  # tables, arrays, functions, and the rest
                     if len(s) > 16:
                         s = s[0:13] + "..."
                     return s
@@ -112,13 +113,19 @@ def animate(
                 at.patch.set_boxstyle("round,pad=0.,rounding_size=0.2")
                 at.patch.set_facecolor("wheat")
 
-    anim = FuncAnimation(fig.fig, func=one_frame, frames=gen, interval=interval)
+    # Each frame seeds numpy's random numbers, so that frames are the same every time; the
+    # student's own random state is put back afterward.
+    state = np.random.get_state()
+    try:
+        anim = FuncAnimation(fig.fig, func=one_frame, frames=enumerate(gen, start=1),
+                             interval=interval, cache_frame_data=False)
 
-    if show_params:
-        fig.fig.tight_layout(pad=2, rect=[0, 0, 0.75, 1])
-    else:
-        fig.fig.tight_layout(pad=2)
-    video = anim.to_jshtml(default_mode=default_mode)
-
-    plots.close(fig.fig)
+        if show_params:
+            fig.fig.tight_layout(pad=2, rect=[0, 0, 0.75, 1])
+        else:
+            fig.fig.tight_layout(pad=2)
+        video = anim.to_jshtml(default_mode=default_mode)
+    finally:
+        np.random.set_state(state)
+        plots.close(fig.fig)
     display(HTML(video))
