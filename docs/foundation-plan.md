@@ -279,6 +279,24 @@ with its dependency pointed at the new fork.
 Done when: upstream's tests pass, the feature tests pass, and that assignment grades the same as
 it does today.
 
+Findings and choices, 28 November 2026 (branch `foundation` from upstream `master`, `6fdd986`):
+
+- **`show_hidden_before_published` is not in the old fork's final code**: added in `35aa68f6` and
+  `fc3ec3b9`, removed in `8e5a2fe6`. The hidden-test feature left is `has_hidden`: a test file
+  records that it has hidden cases, and the results say so.
+- **The environment fixes are already upstream**: `jupyter_server` is in the generated
+  environment, and `setup.sh` installs `nb_conda_kernels`. Nothing to carry.
+- **To carry**: `submit_only`, `has_hidden`, the results display, jupytext as optional, the
+  "public test cases" wording, and the `cs104` banner.
+- **The results display is ported as it is** (a tick or cross per case, the checked statement as
+  the default message, the output under a failure, the hidden-tests line), without the
+  `check_str` case (decision 8); Phase 3 changes it to show `check`'s explanation (decision 13).
+  Test cases keep the name `q1.1:`.
+- **The autograder installs the fork by default**, from its git tag, not `otter-grader` from PyPI.
+- **Version 1.0.0**, the fork's own numbering, as for datascience.
+- No Docker or R on Stephen's laptop: upstream's tests marked `docker` and those needing R are
+  left to CI.
+
 ### Phase 3: cs104-toolbox (two to three weeks)
 
 1. New repository with `pyproject.toml`, a `src` layout, and pytest. Bring the old history in.
