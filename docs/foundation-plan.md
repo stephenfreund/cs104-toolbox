@@ -233,7 +233,20 @@ From the interviews on 27 November 2026.
     move replaces, sliders start in the middle, and without live widgets it shows the starting
     picture. One engine for both courses.
 
-Decisions 22-26 were made on 28 November 2026, and 27-38 later that day.
+39. **Numbers print in numpy's 1.13 mode**, which the datascience fork sets, as Data 8 does: arrays
+    print as in the current materials; `print` of one numpy number shows 12 digits (0.1 + 0.2
+    prints 0.3, where it printed 0.30000000000000004). `cs104` no longer sets print options (its
+    `legacy=True` was invalid in numpy 2).
+40. **`import cs104` with Berkeley's datascience raises an ImportError**: "cs104 needs the course's
+    version of datascience, but another one is installed. Install the course's version, then
+    restart the kernel." No install address, since it will change.
+41. **A course warning is a yellow box** in a notebook, like the red one, and the cell goes on;
+    other libraries' warnings are silenced (decision 17).
+42. **`distinguish` lives in the datascience fork's plot methods** (not `cs104`, as decision 36
+    first said), so every course plot gets it without wrapping. The `interact` notice "Sliders need
+    a live notebook, so here's the picture for the starting values." is approved.
+
+Decisions 22-26 were made on 28 November 2026, and 27-42 later that day.
 
 ## Still to settle
 
