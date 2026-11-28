@@ -189,7 +189,23 @@ From the interviews on 27 November 2026.
     mapping; thinkai keeps its own error. **`group` with a function that cannot summarize text
     stays as it is** in the fork; thinkai keeps dropping the blank column.
 
-Decisions 22-26 were made on 28 November 2026.
+27. **`approx`, `between`, and `between_or_equal` are dropped** from `cs104.check`. Phase 5
+    rewrites their 378 uses in 74 notebooks as chained comparisons, with the numbers written out:
+    `between(a, b)` as `a < x < b`, `between_or_equal(a, b)` as `a <= x <= b`, and `approx(a, d)`
+    as `a - d <= x <= a + d` (`approx(a)` with its tolerance of 1e-5).
+28. **`from cs104 import *` turns on the red error box** for every error, Python's included, as
+    thinkai does. It replaces `cs104.exceptions`' shortened tracebacks.
+29. **Python's errors are translated in `cs104`** for any function (wrong number of arguments, an
+    unknown keyword, text where numbers belong); thinkai adds its model-specific translations
+    through a hook.
+30. **A failed `check` prints its explanation and the cell goes on**, as CS104's does now; in an
+    otter test, that explanation is the case's output.
+31. **The messages that move into `cs104`** (`check`'s explanations, the error box, the
+    translations) get the same full before-and-after review as the Table messages (decision 14).
+32. **Each fork's `foundation` is merged into its `master`**, which becomes the fork's line;
+    upstream merges go into a branch first.
+
+Decisions 22-26 were made on 28 November 2026, and 27-32 later that day.
 
 ## Still to settle
 
