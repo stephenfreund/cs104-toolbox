@@ -432,10 +432,15 @@ Progress, 28 November 2026 (branch `foundation` = `main`, pushed):
   stack, 4.375 solved and 1.25 blank. It found, and the fixes are in: otter writes test code as
   `ast.unparse` spells it, so `cs104.freeze` writes it that way too, or a passing `check(x==2)`
   failed when graded; doctest's `<BLANKLINE>` in trimmed reports. For Phase 5: Lab 0's demo test
-  `check((numbers.item(0) == 1)` is invalid Python, which only `check_str` had hidden. Open: in
-  grading, a test such as `check(len(numbers) == 3)` with `numbers` still `...` shows Python's
-  TypeError, since a doctest evaluates the statement before `check` sees it (in the notebook,
-  `check` says to replace the `...`).
+  `check((numbers.item(0) == 1)` is invalid Python, which only `check_str` had hidden. Lab 0's
+  `check(len(numbers))`, with no comparison, is another for Phase 5.
+- **Fixed, 28 November 2026: a blank answer in grading.** A test such as
+  `check(len(numbers) == 3)`, with `numbers` still `...`, showed Python's `TypeError` when graded,
+  since a doctest evaluates the statement before `check` sees it. Now `check.rewrite` (cs104)
+  rewrites a piece of code as the notebook does, into `check.statements('len(numbers) == 3')`,
+  and otter 1.0.2 applies the graded `check`'s `rewrite`, when it has one, to each doctest
+  example. The rehearsal now says "numbers is still ... : replace the ... in your answer", with
+  the same scores. The toolbox's `otter` extra pins `v1.0.2`.
 
 ### Phase 4: thinkai on the foundation (one week)
 

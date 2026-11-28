@@ -345,3 +345,29 @@ def test_a_copy_outside_a_notebook_sees_its_callers_names(capsys):
     total = 3
     theirs(total > 5)
     assert "❌ total > 5\n        total  is   3\n" in capsys.readouterr().out
+
+
+def test_rewrite_gives_check_its_statements_as_text():
+    from cs104.checks import check
+
+    assert check.rewrite("check(len(numbers) == 3)\n") == "check.statements('len(numbers) == 3')\n"
+    assert check.rewrite("check(x > 1, y < 2, hint='h')\n") == "check.statements('x > 1', 'y < 2', hint='h')\n"
+    assert check.rewrite("x == 2\n") == "x == 2\n"  # no check: unchanged
+    assert check.rewrite("check = print\ncheck(1)\n") == "check = print\ncheck(1)\n"
+    assert check.rewrite("check(\n") == "check(\n"  # not Python
+
+
+def test_a_rewritten_test_says_to_replace_the_blank(capsys):
+    from cs104.checks import check
+
+    namespace = {"check": check, "numbers": ...}
+    exec(compile(check.rewrite("check(len(numbers) == 3)\n"), "<test>", "single"), namespace)
+    out = capsys.readouterr().out
+    assert "numbers is still ... : replace the ... in your answer" in out
+
+
+def test_a_course_packages_copy_can_rewrite_too():
+    from cs104.checks import copy_of_check
+
+    copy = copy_of_check("course", "doc")
+    assert copy.rewrite("check(a == 1)\n") == "check.statements('a == 1')\n"

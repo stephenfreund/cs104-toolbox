@@ -538,6 +538,42 @@ class CheckSource(ast.NodeTransformer):
         return node
 
 
+class _Rewrite(CheckSource):
+    """CheckSource for a piece of code that isn't a notebook cell, such as a graded test."""
+
+    def __init__(self, source):
+        self.source = source
+        self.changed = False
+
+    def visit(self, node):
+        return ast.NodeTransformer.visit(self, node)
+
+    def visit_Call(self, node):
+        before = node.func
+        node = super().visit_Call(node)
+        self.changed = self.changed or node.func is not before
+        return node
+
+
+def _rewrite(source):
+    """
+    Code as a notebook runs it: each check(statement) becomes check.statements('statement'), so
+    that check evaluates its statements itself. A grader that runs tests outside the notebook,
+    such as otter's doctests, calls this as check.rewrite, so that a test such as
+    check(len(numbers) == 3) says to replace the ... rather than showing Python's TypeError.
+    Code that isn't Python, or that gives check another meaning, is returned as it is.
+    """
+    try:
+        tree = ast.parse(source)
+    except (SyntaxError, ValueError):
+        return source
+    if any(_makes_check(node) for node in ast.walk(tree)):
+        return source
+    rewrite = _Rewrite(source)
+    tree = rewrite.visit(tree)
+    return ast.unparse(tree) + "\n" if rewrite.changed else source
+
+
 def install(shell):
     """Give a notebook's check its source. Installing twice leaves one transformer."""
     for step in [t for t in shell.ast_transformers if type(t).__name__ == "CheckSource"]:
@@ -644,6 +680,7 @@ def check(*statements, hint=None):
 
 
 check.statements = _check_source
+check.rewrite = _rewrite
 
 
 _ours = [check]  # check, and the copies a course package makes
@@ -659,5 +696,6 @@ def copy_of_check(module, doc):
     copy.__kwdefaults__ = check.__kwdefaults__
     copy.__module__, copy.__doc__, copy.__qualname__ = module, doc, "check"
     copy.statements = _check_source
+    copy.rewrite = _rewrite
     _ours.append(copy)
     return copy
