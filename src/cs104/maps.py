@@ -9,6 +9,7 @@ are designed to make it easier in 104 for specific use cases.
 __all__ = ["States", "Countries", "HopkinsForest"]
 
 from datascience import *
+from datascience import errors as _errors
 import numpy as np
 from importlib.resources import files as _resource_files
 
@@ -18,14 +19,14 @@ def check_table(t):
     Make sure table t has strings and numbers in the first two columns.
     """
     if t.num_columns < 2:
-        ValueError("Table must have atleast two columns")
+        raise _errors._error("Table must have at least two columns", ValueError)
     geo_col = t.column(0)
     if not np.issubdtype(geo_col.dtype, np.character):
-        raise ValueError("The first column passed to map_table must contain strings")
+        raise _errors._error("The first column passed to map_table must contain strings", ValueError)
     num_col = t.column(1)
     if not np.issubdtype(num_col.dtype, np.number):
-        raise ValueError(
-            "The second column passed to map_table must contain numeric values"
+        raise _errors._error(
+            "The second column passed to map_table must contain numeric values", ValueError
         )
 
 
@@ -34,6 +35,7 @@ class States(Map):
     _default_lat_lon = [48, -102]
     _default_zoom = 3
 
+    @staticmethod
     def map_table(table, **kwargs):
         """
         Create a choropleth for states.  The table should contain the two letter state
@@ -43,7 +45,7 @@ class States(Map):
 
         * bins: A description of how to bin the data, in the same form as the
             table's hist() method.
-        * pallette: Any of the matplitlib color maps.
+        * palette: Any of the matplotlib color maps.
             (https://matplotlib.org/stable/tutorials/colors/colormaps.html)
 
         """
@@ -55,6 +57,7 @@ class States(Map):
 
         kws.update(kwargs)
 
+        check_table(table)
         kws.setdefault("legend_name", table.labels[1])
         t = Table().with_columns("geo", table.column(0), "values", table.column(1))
         return states.color(t, **kws)
@@ -70,6 +73,7 @@ class States(Map):
 
 class Countries(Map):
 
+    @staticmethod
     def map_table(table, **kwargs):
         """
         Create a choropleth for countries.  The table should contain the three-letter
@@ -81,7 +85,7 @@ class Countries(Map):
 
         * bins: A description of how to bin the data, in the same form as the
             table's hist() method.
-        * pallette: Any of the matplitlib color maps.
+        * palette: Any of the matplotlib color maps.
             (https://matplotlib.org/stable/tutorials/colors/colormaps.html)
 
         """
@@ -108,6 +112,7 @@ class HopkinsForest(Map):
 
     _default_zoom = 15
 
+    @staticmethod
     def map_table(table, **kwargs):
         """
         Create a choropleth for Hopkins Forest.  The table should contain the plot codes
@@ -118,7 +123,7 @@ class HopkinsForest(Map):
 
         * bins: A description of how to bin the data, in the same form as the
             table's hist() method.
-        * pallette: Any of the matplitlib color maps.
+        * palette: Any of the matplotlib color maps.
             (https://matplotlib.org/stable/tutorials/colors/colormaps.html)
 
         """
@@ -129,6 +134,7 @@ class HopkinsForest(Map):
         kws = {"nan_fill_color": "gray", "nan_fill_opacity": 0.2, "line_opacity": 0.3}
 
         kws.update(kwargs)
+        check_table(table)
         kws.setdefault("legend_name", table.labels[1])
 
         t = Table().with_columns("geo", table.column(0), "values", table.column(1))
