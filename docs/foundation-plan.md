@@ -488,8 +488,11 @@ Phase 4 (`d02c024`):
 - **Checked after the fixes:** the whole textbook rebuilt, every chart compared pixel by pixel.
   The only differences are noise: torch's dated warning, a `seed=None` sample, a 7th-digit float in
   9.4, and one dot moved by a pixel in 12.1.
-- **Open:** the version floors that the fork and toolbox impose on thinkai; and the message for the
-  wrong datascience, which names cs104 to a thinkai student.
+- **Settled:** the floors stay at the versions tested (numpy 2.5.5, pandas 3.1.1, matplotlib
+  3.11.2, scipy 1.18.1, IPython 9.19), at Stephen's word; thinkai's own floors for the packages it
+  shares were raised to match. And thinkai checks the fork's marker before importing cs104, so the
+  message for the wrong datascience names thinkai: "thinkai needs the course's version of
+  datascience, but another one is installed. Install thinkai again, then restart the kernel."
 
 ### Phase 5: CS104 materials (Spring and Summer 2027)
 
