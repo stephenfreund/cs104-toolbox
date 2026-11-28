@@ -326,3 +326,22 @@ def test_strict_stops(cells, monkeypatch):
         cells.run("check(accuracy > 0.5, accuracy == 2)")
     with pytest.raises(LibraryError, match="A check failed: 1 == 2"):
         check(1 == 2)
+
+
+def test_a_course_packages_copy_works_as_check(cells):
+    from cs104.checks import copy_of_check
+
+    theirs = copy_of_check("course", "Test your answer, in the course's words.")
+    assert theirs.__module__ == "course" and theirs.__doc__.startswith("Test your answer")
+    cells.user_ns["check"] = theirs
+    out = cells.run("check(accuracy > 0.9)")
+    assert "it should be more than       0.9" in out  # the statement's source, as for check
+
+
+def test_a_copy_outside_a_notebook_sees_its_callers_names(capsys):
+    from cs104.checks import copy_of_check
+
+    theirs = copy_of_check("course", "")
+    total = 3
+    theirs(total > 5)
+    assert "❌ total > 5\n        total  is   3\n" in capsys.readouterr().out

@@ -518,9 +518,10 @@ class CheckSource(ast.NodeTransformer):
         return lines
 
     def visit(self, node):
-        # IPython gives the whole cell. The calls are ours only if check is cs104's and stays so.
+        # IPython gives the whole cell. The calls are ours only if check is cs104's (or a copy a
+        # course package made with copy_of_check) and stays so.
         if isinstance(node, ast.Module):
-            if self.shell.user_ns.get("check") is not check:
+            if not any(self.shell.user_ns.get("check") is ours for ours in _ours):
                 return node
             if any(_makes_check(inner) for inner in ast.walk(node)):
                 return node
@@ -643,3 +644,20 @@ def check(*statements, hint=None):
 
 
 check.statements = _check_source
+
+
+_ours = [check]  # check, and the copies a course package makes
+
+
+def copy_of_check(module, doc):
+    """check under a course package's own name: the same code, with that package's module and
+    docstring, so that the package's students see only its names (thinkai's rule). It reads its
+    caller's statements just as check does, and a notebook rewrites its calls just the same."""
+    import types
+
+    copy = types.FunctionType(check.__code__, check.__globals__, "check", check.__defaults__, check.__closure__)
+    copy.__kwdefaults__ = check.__kwdefaults__
+    copy.__module__, copy.__doc__, copy.__qualname__ = module, doc, "check"
+    copy.statements = _check_source
+    _ours.append(copy)
+    return copy
