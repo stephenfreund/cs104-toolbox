@@ -159,3 +159,14 @@ def test_nothing_is_wrapped():
     assert type(builtins.len).__name__ == "builtin_function_or_method"
     assert Table.with_columns.__qualname__ == "Table.with_columns"
     assert np.mean.__module__ == "numpy"
+
+
+def test_a_course_package_can_turn_the_links_off(box):
+    from cs104 import docs
+
+    docs.show_links(False)
+    try:
+        text, _ = box("Table().with_columns('a')")
+        assert "More about" not in text
+    finally:
+        docs.show_links(True)

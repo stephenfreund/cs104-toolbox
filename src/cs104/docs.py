@@ -134,12 +134,23 @@ def doc_tag(tag=None, path=None):
     return decorator_tag
 
 
+_showing = {"links": True}
+
+
+def show_links(on):
+    """Whether the red error box links to the course's documentation. A course package whose
+    students use other documentation, such as thinkai, turns the links off."""
+    _showing["links"] = bool(on)
+
+
 def doc_link(tb, message):
     """(function name, documentation URL) for the library function an error happened in, or None.
 
     That is the first listed function the student's code called on its way to the error, or else a
     function written in C that Python's message names, such as len() or sqrt().
     """
+    if not _showing["links"]:
+        return None
     frames = []
     while tb is not None:
         frames.append(tb.tb_frame)
