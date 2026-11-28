@@ -144,6 +144,38 @@ def _in_notebook(shell):
     return hasattr(shell, "kernel")
 
 
+def install_warnings():
+    """Show the course's own warnings, and silence every other library's (decision 17).
+
+    In a notebook, a course warning is a yellow box (decision 41); elsewhere it is its message.
+    """
+    import warnings
+
+    warnings.filterwarnings("ignore")
+    warnings.filterwarnings("always", category=LibraryWarning)
+    if getattr(warnings.showwarning, "_cs104", False):
+        return
+    original = warnings.showwarning
+
+    def showwarning(message, category, filename, lineno, file=None, line=None):
+        if issubclass(category, LibraryWarning):
+            try:
+                from IPython import get_ipython
+
+                shell = get_ipython()
+                if shell is not None and _in_notebook(shell):
+                    from cs104._error_box import show_warning
+
+                    show_warning(message, filename, lineno)
+                    return
+            except Exception:
+                pass
+        original(message, category, filename, lineno, file, line)
+
+    showwarning._cs104 = True
+    warnings.showwarning = showwarning
+
+
 def install_handler(shell=None):
     """Show every error in a notebook as a red box (decision 28), and give check its statements.
 

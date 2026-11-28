@@ -233,3 +233,26 @@ def show_error(shell, etype, evalue, tb):
     markup = ('<div style="background:#fdecec;color:#222;border:1px solid #f3c6c6;border-left:4px solid #c62828;'
               'border-radius:4px;padding:10px 14px;">' + "".join(parts) + "</div>")
     display({"text/plain": text, "text/html": markup}, raw=True)
+
+
+# The yellow box: a course warning (decision 41)
+
+
+def show_warning(message, filename, lineno):
+    """Display a course warning as a yellow box: the message, and the student's line marked."""
+    from IPython.display import display
+
+    message = str(message)
+    try:
+        panels = _panels([_Place(filename, lineno)]) if linecache.getline(filename, lineno).strip() else []
+        code_text = [_code_text(panel) for panel in panels]
+        code_html = [_code_html(panel) for panel in panels]
+    except Exception:
+        code_text, code_html = [], []
+    text = "\n\n".join([message] + code_text)
+    markup = ('<div style="background:#fff8e1;color:#222;border:1px solid #f3dfa2;border-left:4px solid #f9a825;'
+              'border-radius:4px;padding:10px 14px;">'
+              f'<div style="font-size:14px;line-height:1.45;white-space:pre-wrap;"><strong>{html.escape(message)}</strong></div>'
+              + "".join(code_html).replace("#fff0f0", "#fff3cd").replace("#d33", "#f9a825").replace("#f0d0d0", "#f3dfa2")
+              + "</div>")
+    display({"text/plain": text, "text/html": markup}, raw=True)
