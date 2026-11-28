@@ -304,8 +304,10 @@ From the interviews on 27 November 2026.
     `nblecture` adds an "Open on JupyterHub" nbgitpuller link to each one's masthead.
 60. **The myst book theme, with light touches**: the course logo, colors, and favicon.
 61. **New URLs only**: JB2's folder-style addresses, with no redirects from the old `.html` ones.
+62. **The site shows cs104's red error box** for a lecture's deliberate errors, as a notebook
+    does; the old `CS104_DISABLE_EXC_FORMAT` switch is not carried over.
 
-Decisions 22-26 were made on 28 November 2026, and 27-61 later that day.
+Decisions 22-26 were made on 28 November 2026, and 27-62 later that day.
 
 ## Still to settle
 
@@ -561,7 +563,14 @@ Progress, 28 November 2026 (course branch `foundation`, `main` of `stephenfreund
 - **Step 4.** `sitedata/config.yaml`, `requirements.in` (one environment, decision 57), the
   new-semester checklist, and the wrap-up lecture name the new repositories; every assignment's
   `python_version` is 3.12. The toolbox is still `@main` until `v1.0.0` (decision 53).
-- **To do:** the Jupyter Book 2 site (decisions 57-61), then the toolbox tag.
+- **The site** builds with Jupyter Book 2 (decisions 57-62), every calendar lecture executed on the
+  new stack. Building it found two more things: `animate(f, gen)` with a generator function had
+  broken in Phase 3 (fixed in cs104), and mystmd stops at an unmarked error where jupyter-book
+  0.13 allowed every error, so four teaching errors are marked `# RAISES_EXCEPTION`; a scan by
+  execution status finds no other error in any lecture. The in-class and public versions
+  `nblecture` makes are byte for byte as before.
+- **The toolbox is tagged `v1.0.0`** (decision 53); thinkai, the course configuration, and the
+  wrap-up lecture pin it, and the course lockfile is refrozen from the tagged packages.
 
 ### Keeping current afterwards
 
