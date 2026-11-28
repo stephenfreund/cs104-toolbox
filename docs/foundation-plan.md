@@ -306,6 +306,11 @@ Findings and choices, 28 November 2026 (branch `foundation` from upstream `maste
   notebooks, the same scores for the solved and the unanswered notebook, and the same text, apart
   from Python 3.12's wording of one SyntaxError that a Lab 0 test records as its expected output.
   Not done here: the PDFs (need Chromium), the Docker image, and Gradescope.
+- **PDFs**: students' `otter export`, the autograder's submission PDF, and `otter assign`'s
+  template PDF all go through LaTeX (`xelatex`, `pandoc`), as in the old fork, so students need
+  nothing new. Only `otter assign`'s solutions PDF changed: the old fork made it with `wkhtmltopdf`
+  and fell back to LaTeX; upstream now makes it with Playwright's own Chromium (not an installed
+  Chrome), with no fallback.
 - **For Phase 5**: CS104's `nbfreeze` turns each `check(...)` into `check_str(...)` with messages
   from `# FAILURE:` lines, so decision 8 means changing `nbfreeze`; the course config's
   `python_version: 3.9` must become 3.12; its requirements must name the three new repositories.
