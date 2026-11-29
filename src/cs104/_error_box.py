@@ -118,7 +118,7 @@ def _panels(places):
     first, last = places[0], places[-1]
     caption = f"Line {first.number} of your cell"
     if len(places) == 1:
-        return [_Panel(places, caption)]
+        return [_Panel(places, "")]  # one piece of code needs no caption; the arrow marks the line
     inside = f", inside {last.name}" if last.name else ""
     if first.filename != last.filename:
         maker = f"the cell that makes {last.name}" if last.name else "an earlier cell"
@@ -149,20 +149,21 @@ def _code_html(panel):
     width = len(str(lines[-1][0]))
     rows = []
     for (number, source, here), shown in zip(lines, _colored([source for _, source, _ in lines])):
+        # The line that went wrong is styled as the others, with only an arrow beside it.
         gutter = f"{'➤' if here else ' '} {number:>{width}}  "
-        back = "background:#fff0f0;box-shadow:inset 3px 0 0 #d33;" if here else ""
-        color = "#c00;font-weight:bold" if here else "#999"
-        rows.append(f'<div style="padding:0 10px;{back}"><span style="color:{color};user-select:none;">{gutter}</span>{shown or " "}</div>')
+        rows.append(f'<div style="padding:0 10px;"><span style="color:#999;user-select:none;">{gutter}</span>{shown or " "}</div>')
         if here and panel.column is not None and 0 <= panel.column <= len(source):
             pointer = " " * (len(gutter) + panel.column) + "^"
-            rows.append(f'<div style="padding:0 10px;{back}color:#c00;font-weight:bold;">{pointer}</div>')
-    return (f'<div style="margin-top:10px;color:#777;font-size:12px;">{html.escape(panel.caption)}</div>'
-            f'<div style="margin-top:3px;padding:5px 0;background:#fff;border:1px solid #f0d0d0;border-radius:4px;'
+            rows.append(f'<div style="padding:0 10px;color:#999;">{pointer}</div>')
+    caption = (f'<div style="margin-top:10px;color:#777;font-size:12px;">{html.escape(panel.caption)}</div>'
+               if panel.caption else "")
+    return (caption +
+            f'<div style="margin-top:{3 if panel.caption else 10}px;padding:5px 0;background:#fff;border:1px solid #f0d0d0;border-radius:4px;'
             f'{MONO}white-space:pre;overflow-x:auto;">{"".join(rows)}</div>')
 
 
 def _code_text(panel):
-    rows = [f"{panel.caption}:"]
+    rows = [f"{panel.caption}:"] if panel.caption else []
     width = len(str(panel.lines[-1][0]))
     for number, source, here in panel.lines:
         rows.append(f"{'---->' if here else '     '} {number:>{width}}  {source}".rstrip())

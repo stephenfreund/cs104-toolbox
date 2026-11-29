@@ -56,13 +56,14 @@ def test_the_line_is_marked_among_its_neighbors(box):
     text, markup = box("a = 1\nb = 2\nc = 3\nd = nope\ne = 5\nf = 6\ng = 7")
     assert text == (
         "NameError: name 'nope' is not defined\n\n"
-        "Line 4 of your cell:\n"
         "      2  b = 2\n"
         "      3  c = 3\n"
         "----> 4  d = nope\n"
         "      5  e = 5\n"
         "      6  f = 6")
     assert markup.count("➤") == 1
+    # One piece of code has no caption, and its line is styled as the others: no red.
+    assert "of your cell" not in markup and "#c00" not in markup and "#fff0f0" not in markup
 
 
 def test_a_library_error_shows_the_line_too(box):
