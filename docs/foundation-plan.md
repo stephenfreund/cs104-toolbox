@@ -265,7 +265,7 @@ From the interviews on 27 November 2026.
 47. **thinkai keeps thin names of its own** for `check`, `interact`, `Slider`, `Choice`,
     `CheckBox`, and `Fixed`: small subclasses or calls of `cs104`'s, with thinkai's docstrings and
     module, so students still never see `cs104` (thinkai's rule) and no logic is duplicated.
-48. **thinkai pins the forks by tag** (`v1.0.1`) **and the toolbox by its `main` branch** until
+48. *(Replaced by decision 67.)* **thinkai pins the forks by tag** (`v1.0.1`) **and the toolbox by its `main` branch** until
     the toolbox is tagged, in Phase 5.
 49. **thinkai uses the fork's approved wording** for the Table mistakes (decisions 14, 25, 33),
     raised as `ThinkAIError` through `set_mistakes('raise', error=ThinkAIError)`; thinkai's tests
@@ -280,7 +280,7 @@ From the interviews on 27 November 2026.
     blank notebook, one part wrong at a time, answers that raise errors, and answers just inside and
     just outside each rewritten tolerance. Each is graded on both stacks (the old one in the
     `cs104-hub` env, built from the course's lockfile) and the scores compared.
-53. **The toolbox is tagged `v1.0.0` when Phase 5 passes**; thinkai, the course configuration,
+53. *(Its pins replaced by decision 67.)* **The toolbox is tagged `v1.0.0` when Phase 5 passes**; thinkai, the course configuration,
     and the wrap-up lecture then pin that tag.
 54. *(Replaced by decision 57.)* **The site builds in its own venv.** jupyter-book 0.13.2 needs myst-nb 0.13, which requires
     ipywidgets < 8, and the course stack needs ipywidgets 8 (cs104-toolbox, and otter 7 through the
@@ -326,8 +326,12 @@ From the interviews on 27 November 2026.
     captions, which say which code is which. The arrow is red (toolbox `v1.0.4`), and so is what goes
     under the line: the caret of a syntax error, or, for an error while the code runs, ^^^^ under
     the expression that was running, as Python's own tracebacks underline it.
+67. **No pins: thinkai, the course, and the toolbox take the latest** cs104-datascience, cs104-toolbox,
+    and cs104-otter-grader (each repository's default branch), at Stephen's word (28 November 2026).
+    The tags stay as markers of releases. The course lockfile pins everything else, but not these
+    three. The otter fork still names its own tag where it installs itself (`pip_requirement`).
 
-Decisions 22-26 were made on 28 November 2026, and 27-66 later that day.
+Decisions 22-26 were made on 28 November 2026, and 27-67 later that day.
 
 ## Still to settle
 
