@@ -330,8 +330,13 @@ From the interviews on 27 November 2026.
     and cs104-otter-grader (each repository's default branch), at Stephen's word (28 November 2026).
     The tags stay as markers of releases. The course lockfile pins everything else, but not these
     three. The otter fork still names its own tag where it installs itself (`pip_requirement`).
+68. **The site looks as it did on jupyter-book 0.13**, at Stephen's word: `_static/old-look.css`
+    and `_static/old-pygments.css` restore sphinx-book-theme 0.3.3's look on 1.1, with the old
+    themes' own values, compared page by page with the live site (home, calendar, syllabus, a
+    lecture, the library reference, help hours). jupyter-book 0.13 itself would need its own
+    environment (decision 54), so the look is restyled instead.
 
-Decisions 22-26 were made on 28 November 2026, and 27-67 later that day.
+Decisions 22-26 were made on 28 November 2026, and 27-68 later that day.
 
 ## Still to settle
 
