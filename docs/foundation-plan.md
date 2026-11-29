@@ -335,8 +335,11 @@ From the interviews on 27 November 2026.
     themes' own values, compared page by page with the live site (home, calendar, syllabus, a
     lecture, the library reference, help hours). jupyter-book 0.13 itself would need its own
     environment (decision 54), so the look is restyled instead.
+69. **thinkai distinguishes series; CS104 doesn't** (decision 65's switch): thinkai calls
+    `datascience.tables.distinguish_series(True)` when it installs its handler, so its charts tell
+    series apart by line style, tinted hatching, or marker; CS104's stay color-only.
 
-Decisions 22-26 were made on 28 November 2026, and 27-68 later that day.
+Decisions 22-26 were made on 28 November 2026, 27-68 later that day, and 69 on 29 November.
 
 ## Still to settle
 
