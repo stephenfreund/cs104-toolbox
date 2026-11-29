@@ -320,10 +320,12 @@ From the interviews on 27 November 2026.
     Stephen's word: charts in both courses tell series apart by color alone, as CS104's always have.
     `datascience.tables.distinguish_series(True)` turns line styles, tinted hatching, and markers
     back on.
-66. **The error box's code is plain** (toolbox `v1.0.3`), at Stephen's word: the line that went
+66. **The error box's code is plain** (toolbox `v1.0.3`, `v1.0.4`), at Stephen's word: the line that went
     wrong is styled as its neighbors, marked only by a gray arrow (and caret, for a syntax error),
     and a box showing one piece of code has no "Line N of your cell" caption. Two pieces keep their
-    captions, which say which code is which.
+    captions, which say which code is which. The arrow is red (toolbox `v1.0.4`), and so is what goes
+    under the line: the caret of a syntax error, or, for an error while the code runs, ^^^^ under
+    the expression that was running, as Python's own tracebacks underline it.
 
 Decisions 22-26 were made on 28 November 2026, and 27-66 later that day.
 

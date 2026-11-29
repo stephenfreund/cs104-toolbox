@@ -59,11 +59,13 @@ def test_the_line_is_marked_among_its_neighbors(box):
         "      2  b = 2\n"
         "      3  c = 3\n"
         "----> 4  d = nope\n"
+        "             ^^^^\n"
         "      5  e = 5\n"
         "      6  f = 6")
     assert markup.count("➤") == 1
     # One piece of code has no caption, and its line is styled as the others: no red.
-    assert "of your cell" not in markup and "#c00" not in markup and "#fff0f0" not in markup
+    assert "of your cell" not in markup and "#fff0f0" not in markup
+    assert '<span style="color:#c00;">➤</span>' in markup  # only the arrow is red
 
 
 def test_a_library_error_shows_the_line_too(box):
@@ -204,3 +206,12 @@ def test_hidden_packages_are_left_out_of_full_details(box):
         _error_box._hidden.clear()
     assert "datascience/tables.py" not in html and "Traceback" in html
     assert "There's no column called 'b'" in text
+
+
+def test_the_part_that_failed_is_underlined_in_red(box):
+    """As Python's own tracebacks do: ^^^^ under the expression that was running."""
+    text, markup = box("t = Table().with_columns('age', make_array(1, 2))\nn = t.column('Age') * 2")
+    assert "----> 2  n = t.column('Age') * 2\n             ^^^^^^^^^^^^^^^" in text
+    assert '<div style="padding:0 10px;color:#c00;">' in markup and "^^^^^^^^^^^^^^^" in markup
+    text, _ = box("x = (1,\ny = 2")
+    assert text.count("^") == 1  # a syntax error keeps its one caret

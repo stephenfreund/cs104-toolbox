@@ -66,11 +66,28 @@ def _name(etype):
 class _Place:
     """A line of the student's code: which cell (a file name, to Python), and which function in it."""
 
-    def __init__(self, filename, number, name=None, column=None):
+    def __init__(self, filename, number, name=None, column=None, span=None):
         self.filename = filename
         self.number = number
         self.name = name
         self.column = column  # where a SyntaxError points, counting from 0
+        self.span = span  # (start, end) of the part of the line that was running, when known
+
+
+def _span(tb):
+    """The columns of the expression a traceback step was running, when it lies on its own line,
+    as Python's own tracebacks underline it; otherwise None."""
+    code = tb.tb_frame.f_code
+    try:
+        line, end_line, start, end = list(code.co_positions())[tb.tb_lasti // 2]
+    except Exception:
+        return None
+    if None in (line, end_line, start, end) or line != end_line or line != tb.tb_lineno:
+        return None
+    text = linecache.getline(code.co_filename, line).encode()
+    # Python counts in bytes of UTF-8; the box counts characters.
+    start, end = len(text[:start].decode(errors="ignore")), len(text[:end].decode(errors="ignore"))
+    return (start, end) if end > start else None
 
 
 def _steps(tb):
@@ -79,7 +96,8 @@ def _steps(tb):
     while tb is not None:
         code = tb.tb_frame.f_code
         if tb.tb_frame.f_globals.get("__name__") == "__main__" and linecache.getline(code.co_filename, tb.tb_lineno).strip():
-            found.append(_Place(code.co_filename, tb.tb_lineno, None if code.co_name.startswith("<") else code.co_name))
+            found.append(_Place(code.co_filename, tb.tb_lineno, None if code.co_name.startswith("<") else code.co_name,
+                                span=_span(tb)))
         tb = tb.tb_next
     return found
 
@@ -101,6 +119,7 @@ class _Panel:
     def __init__(self, places, caption):
         self.caption = caption
         self.column = places[0].column
+        self.spans = {place.number: place.span for place in places if place.span}
         marked = [place.number for place in places]
         source = [line.rstrip("\n") for line in linecache.getlines(places[0].filename)]
         first, last = max(1, min(marked) - AROUND), min(len(source), max(marked) + AROUND)
@@ -149,12 +168,15 @@ def _code_html(panel):
     width = len(str(lines[-1][0]))
     rows = []
     for (number, source, here), shown in zip(lines, _colored([source for _, source, _ in lines])):
-        # The line that went wrong is styled as the others, with only an arrow beside it.
-        gutter = f"{'➤' if here else ' '} {number:>{width}}  "
-        rows.append(f'<div style="padding:0 10px;"><span style="color:#999;user-select:none;">{gutter}</span>{shown or " "}</div>')
-        if here and panel.column is not None and 0 <= panel.column <= len(source):
-            pointer = " " * (len(gutter) + panel.column) + "^"
-            rows.append(f'<div style="padding:0 10px;color:#999;">{pointer}</div>')
+        # The line that went wrong is styled as the others, with only a red arrow beside it (and a
+        # red caret under a syntax error).
+        arrow = '<span style="color:#c00;">➤</span>' if here else " "
+        gutter = f"  {number:>{width}}  "
+        rows.append(f'<div style="padding:0 10px;"><span style="color:#999;user-select:none;">{arrow}{gutter[1:]}'
+                    f'</span>{shown or " "}</div>')
+        under = _underline(panel, number, source) if here else None
+        if under:
+            rows.append(f'<div style="padding:0 10px;color:#c00;">{" " * len(gutter)}{under}</div>')
     caption = (f'<div style="margin-top:10px;color:#777;font-size:12px;">{html.escape(panel.caption)}</div>'
                if panel.caption else "")
     return (caption +
@@ -162,13 +184,25 @@ def _code_html(panel):
             f'{MONO}white-space:pre;overflow-x:auto;">{"".join(rows)}</div>')
 
 
+def _underline(panel, number, source):
+    """What goes under a marked line: a caret where a syntax error points, or ^^^^ under the part
+    that was running when the error happened; None when neither is known."""
+    if panel.column is not None and 0 <= panel.column <= len(source):
+        return " " * panel.column + "^"
+    span = panel.spans.get(number)
+    if span and span[1] <= len(source):
+        return " " * span[0] + "^" * (span[1] - span[0])
+    return None
+
+
 def _code_text(panel):
     rows = [f"{panel.caption}:"] if panel.caption else []
     width = len(str(panel.lines[-1][0]))
     for number, source, here in panel.lines:
         rows.append(f"{'---->' if here else '     '} {number:>{width}}  {source}".rstrip())
-        if here and panel.column is not None and 0 <= panel.column <= len(source):
-            rows.append(" " * (8 + width + panel.column) + "^")
+        under = _underline(panel, number, source) if here else None
+        if under:
+            rows.append(" " * (8 + width) + under)
     return "\n".join(rows)
 
 
