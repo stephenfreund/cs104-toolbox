@@ -288,6 +288,27 @@ def test_a_statement_that_is_not_a_comparison(cells):
             mistake()
 
 
+def test_a_function_without_its_parentheses(cells):
+    cells.run("def score():\n    return 0.9\nclass Model:\n    def accuracy(self):\n        return 0.9\nmodel = Model()")
+    for text, name in (("score", "score"), ("model.accuracy", "accuracy"), ("np.mean", "mean"), ("max", "max"), ("np.sqrt", "sqrt")):
+        with pytest.raises(LibraryError) as mistake:
+            cells.run(f"check({text})")
+        assert str(mistake.value).endswith(
+            f"{text} is the function {name}, which is neither. "
+            f"To use its answer, call it with parentheses, such as {text}().")
+    out = cells.run("check(score == 0.9)")
+    assert "the function score" in out and "0x" not in out
+
+
+def test_no_value_is_shown_as_an_address(cells):
+    cells.run("class Model:\n    pass\nmodel = Model()\nnameless = lambda: 1")
+    for text, words in (("model", "a value of type Model"), ("Model", "the class Model"), ("nameless", "the function without a name")):
+        with pytest.raises(LibraryError) as mistake:
+            cells.run(f"check({text})")
+        assert f"{text} is {words}, which is neither." in str(mistake.value)
+    assert "[the class Model]" in cells.run("check([Model] == 1)")
+
+
 def test_a_function_without_a_return_fails_only_its_own_statement(cells, capsys):
     cells.run("def is_big(x):\n    x > 3\ndef is_small(x):\n    return 'yes'")
     out = cells.run("check(is_big(5), accuracy > 0.5, not is_big(1), is_small(2), accuracy > 0.5 and is_big(5))")

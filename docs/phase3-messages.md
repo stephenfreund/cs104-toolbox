@@ -63,7 +63,7 @@ For comparison, CS104's `check` today prints nothing when it passes, and when it
 
 | Before (thinkai) | After (cs104) | |
 | --- | --- | --- |
-| `check needs a comparison, which is True or False, such as check(accuracy > 0.5). {text} is {value}, which is neither.` | `check needs a comparison, which is True or False, such as check(x > 0.5). {text} is {value}, which is neither.` | **Changed**: `accuracy` is thinkai's vocabulary |
+| `check needs a comparison, which is True or False, such as check(accuracy > 0.5). {text} is {value}, which is neither.` | `check needs a comparison, which is True or False, such as check(x > 0.5). {text} is {value}, which is neither.` When {text} names a function: ` To use its answer, call it with parentheses, such as {text}().` | **Changed**: `accuracy` is thinkai's vocabulary. A function, class, or plain object is named in words (`the function accuracy`), never by its address |
 | `check needs a comparison to test, such as check(accuracy > 0.5).` | `check needs a comparison to test, such as check(x > 0.5).` | **Changed** |
 | `Remove the quotes: write check(accuracy > 0.5), not check('accuracy > 0.5'). Text in quotes isn't compared with anything. Here the quotes are around {text}.` | `Remove the quotes: write check(x > 0.5), not check('x > 0.5'). Text in quotes isn't compared with anything. Here the quotes are around {text}.` | **Changed** |
 | `A check failed: {statement}` (only when `THINKAI_STRICT_CHECKS` is set, for the test runs of solved notebooks) | the same, when `CS104_STRICT_CHECKS` is set; thinkai's test setup sets it | **Changed**: the setting's name |

@@ -16,6 +16,7 @@ import linecache
 import math
 import operator
 import os
+import re
 import sys
 
 import numpy as np
@@ -67,7 +68,7 @@ def _number(value):
 
 
 def _show(value, full=False):
-    """One line about a value: Tables and Rows described, arrays shortened, the rest as Python writes it."""
+    """One line about a value: Tables, Rows, and functions described, arrays shortened, the rest as Python writes it."""
     if isinstance(value, np.generic):
         value = value.item()
     if value is ...:
@@ -84,12 +85,27 @@ def _show(value, full=False):
         first = [_show(v, full) for v in value[:5]]
         more = ", ..." if len(value) > 5 else ""
         return f"an array of {_count(len(value), 'value')}" + (f": {', '.join(first)}{more}" if first else "")
+    if isinstance(value, type):
+        return f"the class {value.__name__}"
+    if _is_function(value):
+        return f"the function {_function_name(value)}"
     if type(value) in (list, tuple):
         inside = ", ".join(_show(v, full) for v in value[:50])
         text = f"[{inside}]" if type(value) is list else f"({inside}{',' if len(value) == 1 else ''})"
     else:
         text = " ".join(repr(value).split()) if not isinstance(value, str) else repr(value)
+        if not isinstance(value, str) and re.match(r"<.* at 0x[0-9a-fA-F]+>$", text):
+            text = f"a value of type {type(value).__name__.lstrip('_')}"  # Python's own wording is only an address
     return text if full or len(text) <= WIDTH else text[: WIDTH - 4] + " ..."
+
+
+def _is_function(value):
+    return inspect.isroutine(value) or isinstance(value, np.ufunc)
+
+
+def _function_name(value):
+    name = getattr(value, "__name__", "")
+    return name if name.isidentifier() else "without a name"
 
 
 def _pair(value, expected):
@@ -217,9 +233,11 @@ def _true_or_false(value, text, node=None, wanted=True):
         advice = ("Make sure the function returns True or False." if value is None else
                   "Compare it with something, or make sure the function returns True or False.")
         raise _NotAnAnswer([(text, "is", _show(value)), ("it should be", "", str(wanted)), advice])
+    is_name = isinstance(node, (ast.Name, ast.Attribute))
+    call = f" To use its answer, call it with parentheses, such as {text}()." if is_name and _is_function(value) else ""
     raise _NeedsComparison(
         f"check needs a comparison, which is True or False, such as check(x > 0.5). "
-        f"{text} is {_show(value)}, which is neither.")
+        f"{text} is {_show(value)}, which is neither.{call}")
 
 
 # Statements
