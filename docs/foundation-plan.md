@@ -338,8 +338,12 @@ From the interviews on 27 November 2026.
 69. **thinkai distinguishes series; CS104 doesn't** (decision 65's switch): thinkai calls
     `datascience.tables.distinguish_series(True)` when it installs its handler, so its charts tell
     series apart by line style, tinted hatching, or marker; CS104's stay color-only.
+70. **Values that differ only by rounding are equal** in `check`'s `==`, at Stephen's word, and nothing
+    is said about it: `0.1 + 0.2 == 0.3`, and 0.62741 against 0.627. At least two decimals must
+    match, and two whole numbers are never a rounding of each other.
 
-Decisions 22-26 were made on 28 November 2026, 27-68 later that day, and 69 on 29 November.
+Decisions 22-26 were made on 28 November 2026, 27-68 later that day, 69 on 29 November, and 70 on
+23 December.
 
 ## Still to settle
 
