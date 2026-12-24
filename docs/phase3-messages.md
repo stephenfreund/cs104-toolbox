@@ -54,7 +54,7 @@ For comparison, CS104's `check` today prints nothing when it passes, and when it
 | A function that doesn't answer | `{call}  is  {value}` / `it should be  True`, then `Make sure the function returns True or False.` (for `None`) or `Compare it with something, or make sure the function returns True or False.` | |
 | Arrays | `{k} of {n} values differ; the first is item {i}: {has}, should be {expected}` (or `values don't fit`, `value doesn't fit`); `{k} of {n} values are False; the first is item {i}`; `{text} has {n} values; it should have {m}` | |
 | Values described | `a Table with {n} rows and {m} columns`, `a Row with {m} columns`, `an array of {n} values: 1, 2, 3, 4, 5, ...`, `an array of {r} by {c} values` | |
-| Near misses | `These differ only in capital letters.` / `... only in spaces.` / `... only in capital letters and spaces.` / `One is text and the other is a number.` / `These differ only by rounding.` | |
+| Near misses | `These differ only in capital letters.` / `... only in spaces.` / `... only in capital letters and spaces.` / `One is text and the other is a number.` | **Changed**: `These differ only by rounding.` is gone, since such values are equal (decision 70) |
 | A hint | `Hint: {hint}` | |
 | Percentages | before: `This looks like a percentage; the course uses proportions.` | **Changed** |
 | | after: `This looks like a percentage, but it should be a proportion, between 0 and 1.` | CS104 also uses percentages (`hist` shows percent per unit), so "the course uses proportions" isn't true there. |

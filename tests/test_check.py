@@ -123,7 +123,7 @@ def test_a_table_is_described_and_never_printed(cells):
 
 
 def test_numbers_that_only_look_equal_are_written_out(cells):
-    assert "0.30000000000000004" in cells.run("check(0.1 + 0.2 == 0.3)")
+    assert "123456.1231" in cells.run("check(123456.1231 == 123456.1234)")
 
 
 def test_and_gets_a_line_for_each_part(cells):
@@ -170,12 +170,53 @@ def test_arrays_that_match_pass(cells):
         ("results.labels == ('species', 'prediction')", "These differ only in capital letters."),
         ("percent == 0.853", "This looks like a percentage, but it should be a proportion, between 0 and 1."),
         ("0 <= percent <= 1", "This looks like a percentage, but it should be a proportion, between 0 and 1."),
-        ("malignant_fraction == 0.627", "These differ only by rounding."),
     ],
 )
 def test_near_misses(cells, statement, note):
     out = cells.run(f"check({statement})")
     assert out.rstrip().endswith(note), out
+
+
+@pytest.mark.parametrize(
+    "statement",
+    [
+        "0.1 + 0.2 == 0.3",
+        "0.1 + 0.2 - 0.3 == 0",
+        "malignant_fraction == 0.627",
+        "0.627 == malignant_fraction",
+        "make_array(malignant_fraction, 1) == make_array(0.627, 1)",
+        "np.all(make_array(malignant_fraction, 1) == make_array(0.627, 1))",
+        "np.allclose(make_array(malignant_fraction, 1), make_array(0.627, 1))",
+        "[malignant_fraction, 'a'] == [0.627, 'a']",
+        "accuracy > 0.9 or malignant_fraction == 0.627",
+        "malignant_fraction == 0.627 == 0.62741",
+    ],
+)
+def test_values_that_differ_only_by_rounding_are_equal(cells, monkeypatch, statement):
+    """They pass, and nothing is said about it."""
+    monkeypatch.setenv("CS104_STRICT_CHECKS", "1")
+    assert cells.run(f"check({statement})") == f"  ✅ {statement}\n"
+
+
+@pytest.mark.parametrize(
+    "statement",
+    [
+        "malignant_fraction == 0.628",
+        "malignant_fraction == 0.6",  # one decimal is too few to call rounding
+        "1234567890 == 1234567891",  # whole numbers aren't rounded
+        "[malignant_fraction] == (0.627,)",
+        "malignant_fraction == 0.627 == 5",
+        "np.zeros((2, 2)) == np.zeros((3, 3))",
+    ],
+)
+def test_more_than_rounding_is_still_different(cells, statement):
+    out = cells.run(f"check({statement})")
+    assert f"❌ {statement}" in out and "stopped" not in out, out
+
+
+def test_rounded_values_are_not_counted_as_different(cells):
+    out = cells.run("check(make_array(malignant_fraction, 1) == make_array(0.627, 2))")
+    assert "1 of 2 values differ; the first is item 1: 1.0, should be 2.0" in out
 
 
 @pytest.mark.parametrize("statement", ["accuracy == 0.9", "results.num_rows == 4", "word == 'benign'", "results.num_rows == 0.5"])

@@ -6,6 +6,8 @@ evaluates it here, which is how it can say why a statement isn't True. Where a c
 rewritten (a script, a test, the cell that imports cs104), check receives values instead, and only
 reads the statements' source and the values of the names in them.
 
+In a == b, values that differ only by rounding are equal (_equal).
+
 Moved from thinkai (decision 4), with the wording approved in docs/phase3-messages.md.
 """
 
@@ -122,7 +124,7 @@ def _is_number(value):
     return isinstance(value, (int, float, np.integer, np.floating)) and not isinstance(value, bool)
 
 
-# Near misses
+# Rounding
 
 
 def _decimals(value):
@@ -132,11 +134,32 @@ def _decimals(value):
 
 
 def _same_rounded(value, expected):
-    """Whether the number with fewer decimals is the other one, rounded."""
-    if math.isclose(value, expected, rel_tol=1e-9):
+    """Whether the number with fewer decimals is the other one, rounded, or they differ only as
+    0.1 + 0.2 and 0.3 do. Whole numbers are never a rounding of each other."""
+    if isinstance(value, (int, np.integer)) and isinstance(expected, (int, np.integer)):
+        return bool(value == expected)
+    # The absolute tolerance is for an answer of 0, such as 0.1 + 0.2 - 0.3.
+    if math.isclose(value, expected, rel_tol=1e-9, abs_tol=1e-15):
         return True
     places = min(_decimals(value), _decimals(expected))
     return places >= 2 and round(float(value), places) == round(float(expected), places)
+
+
+def _equal(value, expected):
+    """Whether two values are equal, allowing for rounding in numbers and in sequences of them."""
+    if _is_sequence(value) and _is_sequence(expected):
+        same_type = type(value) is type(expected) or isinstance(value, np.ndarray) or isinstance(expected, np.ndarray)
+        return same_type and len(value) == len(expected) and all(_equal(a, b) for a, b in zip(value, expected))
+    if _is_number(value) and _is_number(expected) and math.isfinite(value) and math.isfinite(expected):
+        return _same_rounded(value, expected)
+    return bool(np.all(_compare(ast.Eq, value, expected)))
+
+
+def _is_sequence(value):
+    return isinstance(value, (list, tuple)) or (isinstance(value, np.ndarray) and value.ndim == 1)
+
+
+# Near misses
 
 
 def _text_note(value, expected):
@@ -152,14 +175,10 @@ def _text_note(value, expected):
     return None
 
 
-def _is_sequence(value):
-    return isinstance(value, (list, tuple)) or (isinstance(value, np.ndarray) and value.ndim == 1)
-
-
 def _note(value, expected):
     """What a recognized near miss is, for two values that should be equal; otherwise None."""
     if _is_sequence(value) and _is_sequence(expected) and len(value) == len(expected):
-        notes = {_note(a, b) for a, b in zip(value, expected) if not np.all(a == b)}
+        notes = {_note(a, b) for a, b in zip(value, expected) if not _equal(a, b)}
         return notes.pop() if len(notes) == 1 else None
     if isinstance(value, str) and isinstance(expected, str):
         return _text_note(value, expected)
@@ -169,8 +188,6 @@ def _note(value, expected):
         proportion = 0 < expected < 1 or (expected == 1 and isinstance(value, float))
         if proportion and value > 1 and math.isclose(value / 100, expected, rel_tol=0.02):
             return "This looks like a percentage, but it should be a proportion, between 0 and 1."
-        if _same_rounded(value, expected):
-            return "These differ only by rounding."
     return None
 
 
@@ -394,7 +411,7 @@ class _Judge:
         if len(ops) > 1:
             for position, op in enumerate(ops):
                 left, right = values[position: position + 2]
-                if not _holds(_compare(op, left, right)):
+                if not _holds(_compare(op, left, right)) and not (op is ast.Eq and _equal(left, right)):
                     return self.two_sides(False, False, op, sides[position: position + 2], (left, right))
             return True, []
         try:
@@ -426,11 +443,13 @@ class _Judge:
 
     def two_values(self, passed, answer, op, side, value, expected):
         """What the student has against what it should be."""
-        if passed:
+        if passed or (op is ast.Eq and _equal(value, expected)):
             return True, []
         text = _text(side, self.source)
         if value is ...:
             return False, [f"{text} is still ... : replace the ... in your answer"]
+        if op is ast.Eq and isinstance(answer, np.ndarray) and _is_sequence(value) and _is_sequence(expected):
+            answer = np.array([_equal(a, b) for a, b in zip(value, expected)])  # count only the real differences
         note = None
         if op is ast.Eq:
             note = _note(value, expected)
@@ -498,7 +517,7 @@ def _arrays(answer, op, text, value, expected):
         if len(value) == len(expected) and not isinstance(answer, np.ndarray):
             long = max(len(_show(value, full=True)), len(_show(expected, full=True))) > WIDTH
             if long and type(value) is type(expected):
-                answer = np.array([bool(np.all(a == b)) for a, b in zip(value, expected)])
+                answer = np.array([_equal(a, b) for a, b in zip(value, expected)])
     if not isinstance(answer, np.ndarray) or answer.ndim != 1:
         return None
     wrong = np.flatnonzero(~answer)
